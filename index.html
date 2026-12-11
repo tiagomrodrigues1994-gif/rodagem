@@ -299,8 +299,13 @@ textarea:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
      <div class="field"><label for="ano">Ano</label><input id="ano" type="number" min="1995" value="2018" inputmode="numeric"></div>
      <div class="field" id="modBox" hidden><label for="mod">Marca e modelo</label><input id="mod" placeholder="ex.: Toyota Yaris"></div>
     </div>
-    <div class="grid">
+    <div class="grid" id="motorField">
      <div class="field"><label for="motor">Motorização</label><select id="motor"></select></div>
+    </div>
+    <div class="grid" id="manMotor" hidden>
+     <div class="field"><label for="mcc">Cilindrada (cm³)</label><input id="mcc" type="number" min="0" step="1" inputmode="numeric" placeholder="ex.: 1598"></div>
+     <div class="field"><label for="mcv">Potência (cv)</label><input id="mcv" type="number" min="0" step="1" inputmode="numeric" placeholder="ex.: 110"></div>
+     <div class="field"><label for="mfuel">Combustível</label><select id="mfuel"><option value="">Escolha</option><option value="G">Gasolina</option><option value="D">Gasóleo</option><option value="H">Híbrido</option><option value="P">Híbrido plug-in</option><option value="E">Elétrico</option><option value="L">GPL</option></select></div>
     </div>
     <div class="motorinfo" id="motorinfo" aria-live="polite"></div>
     <div class="grid">
@@ -679,7 +684,9 @@ const SV_KM=0.9776;
 const BRANDS={renault:'renault',peugeot:'peugeot',volkswagen:'volkswagen',vw:'volkswagen',opel:'opel',seat:'seat',nissan:'nissan',citroen:'citroen',bmw:'bmw',mercedes:'mercedes-benz',audi:'audi',toyota:'toyota',ford:'ford',fiat:'fiat',kia:'kia',hyundai:'hyundai',dacia:'dacia',skoda:'skoda',mazda:'mazda',volvo:'volvo',honda:'honda',mini:'mini',tesla:'tesla',cupra:'cupra',mitsubishi:'mitsubishi',suzuki:'suzuki',ds:'ds',jeep:'jeep',smart:'smart',lexus:'lexus',porsche:'porsche',alfa:'alfa-romeo',land:'land-rover'};
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim();
 function svMatch(mod){const t=norm(mod);return SV_MODELS.find(m=>m[3].test(t))||null}
+function svSlug(s){return norm(s).replace(/ /g,'-')}
 function svLink(mod){
+  if(car&&car.marca&&car.marca!=='__o'){const b=SV_BRAND_SLUG[car.marca]||svSlug(car.marca);if(car.modelo&&car.modelo!=='__o')return 'https://www.standvirtual.com/carros/'+b+'/'+svSlug(car.modelo.split(' / ')[0]);return 'https://www.standvirtual.com/carros/'+b}
   const m=svMatch(mod);if(m)return 'https://www.standvirtual.com/carros/'+m[4];
   const t=norm(mod).split(' '),b=BRANDS[t[0]];
   if(b&&t[1]&&/^[a-z0-9-]+$/.test(t[1]))return 'https://www.standvirtual.com/carros/'+b+'/'+t[1];
@@ -704,7 +711,7 @@ function estimate(){
 
 function ficha(){
   const out=[];
-  if(car.motor)out.push([`${car.motor.cc?car.motor.cc+' cm³ · ':''}${car.motor.cv} cv · ${FUEL[car.motor.f]}`,0]);
+  if(car.motor)out.push([[car.motor.cc?car.motor.cc+' cm³':'',car.motor.cv?car.motor.cv+' cv':'',FUEL[car.motor.f]||''].filter(Boolean).join(' · '),0]);
   if(car.versao)out.push([`Versão ${car.versao}`,0]);
   out.push(car.imp?[`Importado de ${car.pais} (${car.aimp})`,1]:['Nacional',0]);
   if(car.imp)out.push(car.isv==='Sim'?['Legalizado em PT',0]:['Legalização em curso',1]);
@@ -799,6 +806,85 @@ const CARS={
  }
 };
 
+// Marcas e modelos (Standvirtual e mercado português). Os modelos com motorizações detalhadas estão em CARS.
+const MODELS={
+'Abarth':['500','595','695','124 Spider','500e','600e'],
+'Aiways':['U5','U6'],
+'Aixam':['City','Coupé','Crossline','Crossover','e-Aixam'],
+'Alfa Romeo':['MiTo','Giulietta','Giulia','Stelvio','Tonale','Junior','147','156','159','Brera','Spider'],
+'Alpine':['A110','A290'],
+'Aston Martin':['Vantage','DB11','DB12','DBX','DBS','Rapide'],
+'Audi':['A1','A3','A4','A5','A6','A7','A8','Q2','Q3','Q4 e-tron','Q5','Q6 e-tron','Q7','Q8','e-tron','e-tron GT','TT','R8'],
+'Bentley':['Continental GT','Flying Spur','Bentayga'],
+'BMW':['Série 1','Série 2','Série 3','Série 4','Série 5','Série 6','Série 7','Série 8','X1','X2','X3','X4','X5','X6','X7','Z4','i3','i4','i5','i7','iX','iX1','iX2','iX3','M2','M3','M4','M5'],
+'BYD':['Atto 2','Atto 3','Dolphin','Dolphin Surf','Seal','Seal U','Sealion 7','Han','Tang'],
+'Cadillac':['Escalade','Lyriq','CTS','SRX'],
+'Chevrolet':['Spark','Aveo','Cruze','Captiva','Trax','Orlando','Camaro','Corvette'],
+'Chrysler':['300C','Voyager','PT Cruiser'],
+'Citroën':['C1','C2','C3','C3 Aircross','C4','C4 Cactus','C4 Picasso / SpaceTourer','C4 X','C5','C5 Aircross','C5 X','C-Elysée','Xsara Picasso','Berlingo','Jumpy','Jumper','ë-C3','ë-C4','DS3','DS4','DS5'],
+'Cupra':['Born','Formentor','Leon','Ateca','Terramar','Tavascan'],
+'Dacia':['Sandero','Sandero Stepway','Logan','Duster','Jogger','Spring','Bigster','Lodgy','Dokker'],
+'Daewoo':['Matiz','Kalos','Lacetti'],
+'Daihatsu':['Sirion','Terios','Cuore','Materia'],
+'Dodge':['Challenger','Charger','Durango','RAM'],
+'DS':['DS 3','DS 3 Crossback','DS 4','DS 5','DS 7','DS 9'],
+'Ferrari':['296','488','F8','Roma','Portofino','SF90','812','Purosangue','California','458'],
+'Fiat':['500','500C','500X','500L','500e','600','Panda','Punto','Grande Punto','Tipo','Bravo','Doblò','Fiorino','Qubo','Ducato','Freemont','124 Spider','Seicento','Stilo'],
+'Ford':['Ka','Fiesta','Focus','Puma','EcoSport','Kuga','Mondeo','C-Max','S-Max','Galaxy','Fusion','Mustang','Mustang Mach-E','Explorer','Ranger','Transit','Transit Custom','Transit Connect','Transit Courier','Tourneo Connect','Tourneo Custom'],
+'Genesis':['G70','G80','GV60','GV70','GV80'],
+'GWM ORA':['03','07'],
+'Honda':['Jazz','Civic','HR-V','CR-V','ZR-V','e:Ny1','Honda e','Accord','Insight'],
+'Hummer':['H2','H3'],
+'Hyundai':['i10','i20','i30','i40','Bayon','Kona','Tucson','Santa Fe','Ioniq','Ioniq 5','Ioniq 6','ix20','ix35','Getz','Inster'],
+'Infiniti':['Q30','Q50','QX30','QX70'],
+'Isuzu':['D-Max'],
+'Jaecoo':['7'],
+'Jaguar':['XE','XF','XJ','E-Pace','F-Pace','I-Pace','F-Type','X-Type','S-Type'],
+'Jeep':['Avenger','Renegade','Compass','Cherokee','Grand Cherokee','Wrangler'],
+'Kia':['Picanto','Rio','Stonic','Ceed','ProCeed','XCeed','Niro','Sportage','Sorento','Soul','Venga','Carens','EV3','EV6','EV9','Optima'],
+'KGM / SsangYong':['Tivoli','Korando','Rexton','Torres','Actyon'],
+'Lada':['Niva'],
+'Lamborghini':['Huracán','Urus','Revuelto','Aventador'],
+'Lancia':['Ypsilon','Delta','Musa'],
+'Land Rover':['Defender','Discovery','Discovery Sport','Freelander','Range Rover','Range Rover Sport','Range Rover Velar','Range Rover Evoque'],
+'Leapmotor':['T03','C10','B10'],
+'Lexus':['CT','IS','ES','GS','LS','UX','LBX','NX','RX'],
+'Ligier':['JS50','JS60','Myli'],
+'Lotus':['Elise','Exige','Evora','Emira','Eletre'],
+'Lynk & Co':['01','02'],
+'Maserati':['Ghibli','Levante','Quattroporte','Grecale','MC20','GranTurismo'],
+'Maxus':['eDeliver 3','eDeliver 9','T90','Mifa 9'],
+'Mazda':['2','3','6','CX-3','CX-30','CX-5','CX-60','CX-80','MX-5','MX-30','5'],
+'McLaren':['570S','720S','Artura','GT'],
+'Mercedes-Benz':['Classe A','Classe B','Classe C','Classe E','Classe S','CLA','CLS','GLA','GLB','GLC','GLE','GLS','Classe G','Classe V','Vito','Citan','Sprinter','EQA','EQB','EQC','EQE','EQS','SL','SLK / SLC'],
+'MG':['MG3','MG4','MG5','ZS','HS','Marvel R','Cyberster'],
+'Microcar':['M.Go','Due'],
+'MINI':['3 portas','5 portas','Cabrio','Clubman','Countryman','Paceman','Aceman'],
+'Mitsubishi':['Space Star','Colt','ASX','Eclipse Cross','Outlander','L200','Pajero'],
+'Nissan':['Micra','Note','Juke','Qashqai','X-Trail','Pulsar','Leaf','Ariya','Navara','NV200','Townstar'],
+'Omoda':['5','9'],
+'Opel':['Adam','Karl','Corsa','Astra','Insignia','Meriva','Zafira','Mokka','Crossland','Grandland','Frontera','Combo','Vivaro','Movano'],
+'Peugeot':['107','108','206','207','208','2008','301','307','308','3008','407','408','508','5008','Partner','Rifter','Expert','Traveller','Boxer'],
+'Polestar':['2','3','4'],
+'Porsche':['911','718 Boxster','718 Cayman','Cayenne','Macan','Panamera','Taycan'],
+'Renault':['Twingo','Clio','Captur','Mégane','Mégane E-Tech','Scénic','Kadjar','Austral','Arkana','Koleos','Symbioz','Rafale','Espace','Talisman','Laguna','Zoe','5 E-Tech','Kangoo','Trafic','Master'],
+'Rolls-Royce':['Ghost','Cullinan','Phantom','Wraith','Dawn'],
+'Rover':['25','45','75'],
+'Saab':['9-3','9-5'],
+'Seat':['Mii','Ibiza','Leon','Arona','Ateca','Tarraco','Toledo','Altea','Alhambra'],
+'Skoda':['Citigo','Fabia','Scala','Rapid','Octavia','Superb','Kamiq','Karoq','Kodiaq','Yeti','Enyaq','Elroq'],
+'Smart':['ForTwo','ForFour','#1','#3'],
+'Subaru':['Impreza','XV / Crosstrek','Forester','Outback','Solterra'],
+'Suzuki':['Celerio','Ignis','Swift','Baleno','Vitara','S-Cross','Jimny','Across','Swace'],
+'Tesla':['Model 3','Model Y','Model S','Model X'],
+'Toyota':['Aygo','Aygo X','Yaris','Yaris Cross','GR Yaris','iQ','Auris','Auris Touring Sports','Corolla','Corolla Touring Sports','Corolla Cross','Prius','C-HR','RAV4','Avensis','Verso','Land Cruiser','Hilux','Proace','Proace Verso','bZ4X'],
+'Volkswagen':['up!','Polo','Golf','Golf Variant','T-Cross','T-Roc','Taigo','Tiguan','Touran','Passat','Arteon','Scirocco','Beetle','Sharan','ID.3','ID.4','ID.5','ID.7','ID. Buzz','Caddy','Transporter','Multivan','Amarok'],
+'Volvo':['EX30','EX40','XC40','XC60','XC90','C40','V40','V60','V90','S60','S90'],
+'XPeng':['G6','G9','P7'],
+'Zeekr':['001','7X','X']
+};
+const SV_BRAND_SLUG={'Mercedes-Benz':'mercedes-benz','Citroën':'citroen','KGM / SsangYong':'ssangyong','GWM ORA':'ora','Lynk & Co':'lynk-co','Rolls-Royce':'rolls-royce','Land Rover':'land-rover','Alfa Romeo':'alfa-romeo','Aston Martin':'aston-martin'};
+
 const FUEL={G:'Gasolina',D:'Gasóleo',H:'Híbrido',P:'Híbrido plug-in',E:'Elétrico',L:'GPL'};
 const OTHER='__o';
 function engList(b,m,y){
@@ -809,11 +895,11 @@ function engList(b,m,y){
 }
 const engLabel=e=>`${e.n} · ${e.cv} cv${e.cc?` · ${e.cc} cm³`:''} · ${FUEL[e.f]}`;
 function fillBrands(sel){
-  $('marca').innerHTML='<option value="">Escolha a marca</option>'+Object.keys(CARS).sort((a,b)=>a.localeCompare(b,'pt')).map(b=>`<option>${esc(b)}</option>`).join('')+`<option value="${OTHER}">Outra marca</option>`;
+  $('marca').innerHTML='<option value="">Escolha a marca</option>'+[...new Set([...Object.keys(MODELS),...Object.keys(CARS)])].sort((a,b)=>a.localeCompare(b,'pt')).map(b=>`<option>${esc(b)}</option>`).join('')+`<option value="${OTHER}">Outra marca</option>`;
   if(sel)$('marca').value=sel;
 }
 function fillModels(sel){
-  const b=$('marca').value,ms=CARS[b]?Object.keys(CARS[b]):[];
+  const b=$('marca').value,ms=[...new Set([...(MODELS[b]||[]),...(CARS[b]?Object.keys(CARS[b]):[])])];
   $('modelo').innerHTML=b===OTHER?`<option value="${OTHER}">Escrever à mão</option>`:(b?'<option value="">Escolha o modelo</option>':'<option value="">Escolha primeiro a marca</option>')+ms.map(m=>`<option>${esc(m)}</option>`).join('')+(b?`<option value="${OTHER}">Outro modelo</option>`:'');
   $('modelo').disabled=!b;
   if(sel)$('modelo').value=sel;
@@ -828,7 +914,9 @@ function onModel(){
 function fillMotors(sel){
   const b=$('marca').value,m=$('modelo').value,y=+$('ano').value,known=CARS[b]&&CARS[b][m];
   const prev=sel||$('motor').value;
-  if(!known){$('motor').innerHTML=`<option value="">${b&&m?'Escreva a motorização na versão':'Escolha marca, modelo e ano'}</option>`;$('motor').disabled=!(b&&m);if(b&&m)$('motor').innerHTML=`<option value="${OTHER}">Não está na lista</option>`;showMotor();return}
+  const manual=!!(b&&m&&!known);
+  $('motorField').hidden=manual;$('manMotor').hidden=!manual;
+  if(!known){$('motor').innerHTML=`<option value="">Escolha marca, modelo e ano</option>`;$('motor').disabled=true;showMotor();return}
   const list=engList(b,m,y);
   $('motor').disabled=false;
   $('motor').innerHTML=(list.length?`<option value="">Escolha a motorização (${list.length})</option>`:'<option value="">Sem motorizações para este ano</option>')+list.map((e,i)=>`<option value="${i}">${esc(engLabel(e))}</option>`).join('')+`<option value="${OTHER}">Outra / não sei</option>`;
@@ -836,9 +924,12 @@ function fillMotors(sel){
   if(prev!==''&&prev!=null){const i=list.findIndex(e=>prev===String(e.n+'|'+e.cv));if(i>=0)$('motor').value=String(i);else if(prev===OTHER)$('motor').value=OTHER}
   showMotor();
 }
-function curEngine(){const v=$('motor').value;if(v===''||v===OTHER)return null;try{return JSON.parse($('motor').dataset.list||'[]')[+v]||null}catch(e){return null}}
+function curEngine(){
+  if(!$('manMotor').hidden){const cc=+$('mcc').value||0,cv=+$('mcv').value||0,f=$('mfuel').value;if(!cv&&!cc&&!f)return null;return {n:cc?(cc/1000).toFixed(1):'',cv,cc,f:f||'G'}}
+  const v=$('motor').value;if(v===''||v===OTHER)return null;try{return JSON.parse($('motor').dataset.list||'[]')[+v]||null}catch(e){return null}}
 function showMotor(){
   const e=curEngine(),box=$('motorinfo');
+  if(!$('manMotor').hidden){box.innerHTML='<span class="note">Ainda não temos a lista de motorizações deste modelo. Preencha com os dados do DUA: cilindrada no campo P.1 e potência no P.2 (em kW; multiplique por 1,36 para ter cv).</span>';return}
   if(e){box.innerHTML=`<span>${e.cc?e.cc+' cm³':'Sem cilindrada (elétrico)'}</span><span>${e.cv} cv · ${Math.round(e.cv/1.36)} kW</span><span>${FUEL[e.f]}</span><span class="note">Confirme no DUA: cilindrada no campo P.1 e potência em kW no P.2.</span>`}
   else box.innerHTML=$('motor').value===OTHER?'<span class="note">Sem problema: escreva a motorização no campo da versão, se souber.</span>':'';
 }
@@ -851,7 +942,7 @@ fillBrands('Renault');fillModels('Clio');
 function carName(){
   const b=$('marca').value,m=$('modelo').value;
   if(b===OTHER||m===OTHER||!b||!m){const t=$('mod').value.trim();return b&&b!==OTHER&&m===OTHER&&t&&!norm(t).startsWith(norm(b))?b+' '+t:t}
-  const e=curEngine();return `${b} ${m}${e?' '+e.n:''}`;
+  const e=curEngine();return `${b} ${m}${e&&e.n?' '+e.n:''}`;
 }
 
 $('go1').onclick=()=>{
@@ -1069,7 +1160,7 @@ O vendedor: ____________________     O comprador: ____________________`;
   $('vcont').onclick=()=>{const c=$('cont');c.hidden=!c.hidden;$('vcont').textContent=c.hidden?'Ver contrato':'Fechar contrato'};
   $('ccopy').onclick=async()=>{try{await navigator.clipboard.writeText($('ctext').textContent);$('cmsg').textContent='Texto copiado.'}catch(e){$('cmsg').textContent='Não foi possível copiar. Selecione o texto e copie à mão.'}};
   $('again').onclick=()=>{car={};photos={};pfiles={};
-    ['mat','mod','ano','km','pret','vin','pmin','ult','versao'].forEach(id=>{$(id).value=''});
+    ['mat','mod','ano','km','pret','vin','pmin','ult','versao','mcc','mcv','mfuel'].forEach(id=>{$(id).value=''});
     fillBrands();fillModels();
     ['seg','est','onde','dia','cred'].forEach(id=>{$(id).selectedIndex=$(id).querySelector('option[selected]')?[...$(id).options].findIndex(o=>o.defaultSelected):0});
     document.querySelector('input[name=org][value=nac]').checked=true;$('impbox').hidden=true;
