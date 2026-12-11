@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rodagem — vender carro</title>
-<meta name="claude:search" content="Protótipo de site para vender um carro usado à melhor oferta de uma rede de stands e compradores particulares. O vendedor escreve a matrícula numa placa ao estilo português, indica origem e historial de revisões, recebe uma estimativa, junta fotos guiadas e vê as ofertas a chegar num leilão de 24 horas. Tem registo com perfil de vendedor ou comprador, uma área do comprador com ofertas seladas, um painel de administração com comissões e aprovações, ajuda de IA para descrições, fotos e dúvidas, selo de verificação, acompanhamento da venda e papelada, perguntas frequentes, tabela de comissões com simulador para compradores e contacto por WhatsApp. Visual azul e branco inspirado nas matrículas.">
+<meta name="claude:search" content="Protótipo de site para vender um carro usado à melhor oferta de uma rede de stands e compradores particulares. O vendedor escreve a matrícula numa placa ao estilo português, indica origem e historial de revisões, junta fotos guiadas e vê as ofertas a chegar num leilão de 24 horas. Tem registo com perfil de vendedor ou comprador, uma área do comprador com ofertas seladas, um painel de administração com comissões e aprovações, ajuda de IA para descrições, fotos e dúvidas, selo de verificação, acompanhamento da venda e papelada, perguntas frequentes, tabela de comissões com simulador para compradores e contacto por WhatsApp. Visual azul e branco inspirado nas matrículas.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -325,8 +325,8 @@ textarea:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="grid">
      <div class="field"><label for="pret">Quanto quer pelo carro (€) <span class="opt">(opcional)</span></label><input id="pret" type="number" min="300" step="100" placeholder="Se não souber, deixe em branco" inputmode="numeric"></div>
     </div>
-    <p class="note">Só precisamos disto para começar. A matrícula e o valor podem ficar em branco: se não souber quanto pedir, mostramos os anúncios reais de carros parecidos e os compradores fazem as ofertas.</p>
-    <div class="row"><button class="btn" id="go1">Ver quanto vale</button><span class="err" id="e1" role="alert"></span></div>
+    <p class="note">Só precisamos disto para começar. A matrícula e o valor podem ficar em branco: se não souber quanto pedir, os compradores fazem as ofertas.</p>
+    <div class="row"><button class="btn" id="go1">Continuar</button><span class="err" id="e1" role="alert"></span></div>
    </section>
 
    <section id="s2" hidden></section>
@@ -427,7 +427,7 @@ textarea:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="msg" id="amsg" role="status"></div>
    </div>
   </div>
-  <p class="note" style="color:#c9d5ff;margin-top:14px">Protótipo: a estimativa baseia-se em anúncios reais do Standvirtual; as ofertas são simuladas.</p>
+  <p class="note" style="color:#c9d5ff;margin-top:14px">Protótipo: as ofertas são simuladas.</p>
  </div>
 </header>
 
@@ -1018,21 +1018,9 @@ function renderS2(){
   $('s2').innerHTML=`<div class="est">
    <div>
     <p class="note" style="margin:0">${esc(car.mod)} · ${car.ano} · ${car.km.toLocaleString('pt-PT')} km${car.mat?' · '+esc(car.mat):''}</p>
-    <h3 style="font-size:24px;margin:10px 0 6px">Preço em anúncios de carros parecidos</h3>
-    ${e.comps.length?`<div class="big rng"><span>${eur(e.lo)}</span> – <span>${eur(e.hi)}</span></div>
-    <div class="range"><b></b></div>
-    <p class="note">Valor do meio: <b>${eur(e.mid)}</b>. Calculado só com ${e.comps.length} anúncios reais do mesmo modelo${car.motor&&car.motor.f?', mesmo combustível':''}, ${e.y0===e.y1?`de ${e.y0}`:`de ${e.y0} a ${e.y1}`} e km próximos. Mais barato: ${eur(e.min)}; mais caro: ${eur(e.max)}.</p>
-    ${compsHTML(e)}
-    <div class="exp">
-     <div><span>Ofertas que pode esperar de stands</span><b>${eur(e.stLo)} – ${eur(e.stHi)}</b></div>
-     <div><span>Ofertas que pode esperar de particulares</span><b>${eur(e.ptLo)} – ${eur(e.ptHi)}</b></div>
-    </div>
-    <p class="note">O preço dos anúncios é o que se pede, não o que se recebe. Os stands precisam de margem para preparar e revender o carro. O valor final é sempre o que os compradores oferecerem.</p>`
-    :`<div class="noest"><b>${e.none==='fuel'?'Indique o combustível para compararmos':'Ainda sem anúncios comparáveis suficientes'}</b>
-     <p>${e.none==='fuel'?'Há anúncios deste modelo com combustíveis diferentes e os preços variam muito (um elétrico não vale o mesmo que um a gasóleo). Volte atrás e escolha a motorização ou o combustível.':e.none==='model'?'Ainda não recolhemos anúncios deste modelo. Para não lhe dar um número inventado, não mostramos estimativa.':'Encontrámos menos de 3 anúncios deste modelo'+(e.fuel?' com o mesmo combustível':'')+' com ano e km parecidos. Para não lhe dar um número inventado, não mostramos estimativa.'}</p>
-     <p>O valor vem dos compradores: eles veem o carro e fazem as ofertas.</p></div>`}
-    <p class="note"><a href="${e.link}" target="_blank" rel="noopener">Ver todos os anúncios deste modelo no Standvirtual</a></p>
-    <p style="margin:8px 0 0">${car.pret?`Quer <b>${eur(car.pret)}</b>.${e.comps.length&&car.pret>e.hi*1.05?' <span class="warnp">Está acima da maioria dos anúncios parecidos: pode receber poucas ofertas a esse valor.</span>':''}`:'Sem valor pedido: <b>aberto a propostas</b>.'}</p>
+    <h3 style="font-size:24px;margin:10px 0 6px">Quem decide o preço são os compradores</h3>
+    <p style="margin:0 0 8px">${car.pret?`Quer <b>${eur(car.pret)}</b>. Os compradores veem o seu carro e fazem as ofertas deles; escolhe a que quiser, ou nenhuma.`:'Sem valor pedido: <b>aberto a propostas</b>. Os compradores veem o seu carro e fazem as ofertas deles; escolhe a que quiser, ou nenhuma.'}</p>
+    <p class="note">Não damos estimativas: o valor certo é o que alguém está disposto a pagar hoje. Boas fotos e uma descrição honesta são o que mais ajuda a subir as ofertas.</p>
     <ul class="check"><li>Ofertas de stands: dinheiro rápido, recolha em 48h</li><li>Ofertas de particulares: costumam pagar mais, com visita</li><li>Não paga nada, aceite ou não</li></ul>
    </div>
    <div>
@@ -1087,7 +1075,7 @@ function startAuction(){
     <p class="note">A melhor proposta profissional. Se nenhum particular pagar mais, é o valor que tem garantido.</p>
     <p style="margin:10px 0 0">${car.pret?`Pede <b>${eur(car.pret)}</b>`:'Aberto a propostas'}${car.pmin?`<br>O seu mínimo: <b>${eur(car.pmin)}</b> <span class="note">(os compradores não veem)</span>`:''}</p>
     <p class="note">Quando o leilão terminar, tem 48 horas para decidir. As ofertas mantêm-se válidas até lá.</p>
-    ${car.e.comps.length?`<p class="note">Anúncios parecidos: ${eur(car.e.lo)} – ${eur(car.e.hi)}</p>`:''}</aside>
+    </aside>
   </div>`;
   $('again7').onclick=()=>{$('nmsg').textContent='Combinado. O carro volta a leilão daqui a 7 dias e avisamos por SMS. Não paga nada por isso.'};
   $('talk').onclick=()=>{$('nmsg').textContent='Vamos ligar-lhe para ver se faz sentido ajustar o preço mínimo ou melhorar as fotos.'};
@@ -1501,10 +1489,9 @@ const TOURS={
      ['.plate','A matrícula','Escreva a matrícula do carro. Os traços aparecem sozinhos.'],
      ['#marca','Marca e modelo','Escolha a marca e o modelo. Se não estiverem na lista, escolha "Outra" e escreva à mão.'],
      ['#motor','Motorização','Depois do ano, aparecem as motorizações que existiram, com cilindrada, potência e combustível. Se não souber, escolha "Outra / não sei".'],
-     ['#pret','Quanto quer pelo carro (opcional)','Se já sabe quanto quer, escreva aqui. Se não sabe, deixe em branco: mostramos anúncios reais de carros parecidos e os compradores fazem as ofertas.'],
-     ['#go1','Ver quanto vale','Mostra uma estimativa e passa às fotos.']],
- s2:[['.big','Estimativa','Um valor de referência. O preço final vem das ofertas reais, e pode ficar acima.'],
-     ['.ph','Fotos guiadas','Toque em cada quadrado e tire a foto como no desenho. Quantas mais fotos, melhores as ofertas.'],
+     ['#pret','Quanto quer pelo carro (opcional)','Se já sabe quanto quer, escreva aqui. Se não sabe, deixe em branco: os compradores fazem as ofertas.'],
+     ['#go1','Continuar','Passa às fotos.']],
+ s2:[     ['.ph','Fotos guiadas','Toque em cada quadrado e tire a foto como no desenho. Quantas mais fotos, melhores as ofertas.'],
      ['#notes','As suas notas','Escreva como falaria: o que o carro tem de bom e de menos bom.'],
      ['#aidesc','Escrever com IA','Transforma as suas notas numa descrição clara. Pode sempre corrigir o texto.'],
      ['#verif','Selo Verificado','Se quiser, vamos ver o carro antes do leilão. É grátis e ajuda a ter ofertas mais altas.'],
