@@ -162,6 +162,14 @@ textarea:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 .tour-nav .tcount{margin-right:auto;font-size:13px;color:var(--soft)}
 .tour-skip{border:0;background:none;color:var(--soft);text-decoration:underline;cursor:pointer;min-height:40px;font-size:14px}
 @media(max-width:600px){.tour-card{left:16px!important;right:16px;top:auto!important;bottom:16px;width:auto}}
+.exp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0 4px}
+.exp div{padding:10px 12px;border-radius:10px;background:var(--blue2)}
+.exp span{display:block;font-size:13px;color:var(--soft)}
+.exp b{font:800 22px/1.2 "Barlow Condensed",sans-serif;white-space:nowrap}
+@media(max-width:420px){.exp{grid-template-columns:1fr}}
+.warnp{color:var(--warn);font-weight:600}
+.big.rng{white-space:normal;font-size:clamp(34px,5.2vw,56px)}
+.big.rng span{white-space:nowrap}
 .rulesbox{margin-top:22px;padding:16px;border-radius:12px;background:var(--blue2)}
 .rulesbox ul{margin:8px 0 0;padding-left:20px}
 .bhead{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:flex-end}
@@ -287,7 +295,7 @@ textarea:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
      <div class="field"><label for="km">Quilómetros</label><input id="km" type="number" min="0" step="1000" value="112000"></div>
     </div>
     <div class="grid">
-     <div class="field"><label for="pret">Quanto quer pelo carro (€)</label><input id="pret" type="number" min="300" step="100" value="5500" inputmode="numeric"></div>
+     <div class="field"><label for="pret">Quanto quer pelo carro (€)</label><input id="pret" type="number" min="300" step="100" value="11000" inputmode="numeric"></div>
     </div>
     <p class="note">Só precisamos disto para começar. Os outros dados pedimos depois das fotos.</p>
     <div class="row"><button class="btn" id="go1">Ver quanto vale</button><span class="err" id="e1" role="alert"></span></div>
@@ -329,7 +337,7 @@ textarea:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <fieldset>
      <legend>Preço mínimo</legend>
      <div class="grid" style="margin-top:8px">
-      <div class="field"><label for="pmin">Mínimo que aceita (€), opcional</label><input id="pmin" type="number" min="0" step="100" value="4800" inputmode="numeric"></div>
+      <div class="field"><label for="pmin">Mínimo que aceita (€), opcional</label><input id="pmin" type="number" min="0" step="100" value="9500" inputmode="numeric"></div>
      </div>
      <p class="note">Os compradores veem o valor que quer. O mínimo fica só para si: avisamos quando uma oferta o ultrapassa.</p>
     </fieldset>
@@ -391,7 +399,7 @@ textarea:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="msg" id="amsg" role="status"></div>
    </div>
   </div>
-  <p class="note" style="color:#c9d5ff;margin-top:14px">Protótipo: a estimativa usa uma fórmula de demonstração e as ofertas são simuladas.</p>
+  <p class="note" style="color:#c9d5ff;margin-top:14px">Protótipo: a estimativa baseia-se em anúncios reais do Standvirtual; as ofertas são simuladas.</p>
  </div>
 </header>
 
@@ -650,18 +658,29 @@ function step(n){
   $('app').scrollIntoView({behavior:'smooth',block:'start'});
 }
 
+// estimativa calibrada com anúncios do Standvirtual (cerca de 330 anúncios, out. 2026)
+const SV_MODELS=[['renault clio',21036,0.9518,/\bclio\b/,'renault/clio'],['peugeot 208',19265,0.9408,/\b208\b/,'peugeot/208'],['volkswagen golf',20173,0.9264,/\bgolf\b/,'volkswagen/golf'],['peugeot 308',22628,0.9285,/\b308\b/,'peugeot/308'],['renault megane',28223,0.9255,/\bmegane\b/,'renault/megane'],['renault captur',25021,0.946,/\bcaptur\b/,'renault/captur'],['opel corsa',18216,0.9458,/\bcorsa\b/,'opel/corsa'],['volkswagen polo',24210,0.9449,/\bpolo\b/,'volkswagen/polo'],['seat ibiza',19849,0.9541,/\bibiza\b/,'seat/ibiza'],['seat leon',26483,0.938,/\bleon\b/,'seat/leon'],['nissan qashqai',30907,0.9493,/\bqashqai\b/,'nissan/qashqai'],['citroen c3',17437,0.9326,/\bcitroen\b.*\bc3\b|\bc3\b.*\bcitroen\b/,'citroen/c3'],['bmw serie 3',33585,0.9585,/\bbmw\b.*\b(serie 3|3[12]\d ?[di]?|330e?)\b/,'bmw/serie-3'],['mercedes classe a',49220,0.9217,/\b(mercedes|benz)\b.*\b(classe a|a ?1[468]0|a ?2[05]0|a ?35)\b/,'mercedes-benz/classe-a'],['peugeot 3008',33520,0.9183,/\b3008\b/,'peugeot/3008']];
+const SV_SEG={"cit": [19887, 0.945], "fam": [24168, 0.9296], "suv": [29595, 0.9379], "pre": [40658, 0.9401], "com": [24168, 0.9296]};
+const SV_KM=0.9776;
+const BRANDS={renault:'renault',peugeot:'peugeot',volkswagen:'volkswagen',vw:'volkswagen',opel:'opel',seat:'seat',nissan:'nissan',citroen:'citroen',bmw:'bmw',mercedes:'mercedes-benz',audi:'audi',toyota:'toyota',ford:'ford',fiat:'fiat',kia:'kia',hyundai:'hyundai',dacia:'dacia',skoda:'skoda',mazda:'mazda',volvo:'volvo',honda:'honda',mini:'mini',tesla:'tesla',cupra:'cupra',mitsubishi:'mitsubishi',suzuki:'suzuki',ds:'ds',jeep:'jeep',smart:'smart',lexus:'lexus',porsche:'porsche',alfa:'alfa-romeo',land:'land-rover'};
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim();
+function svMatch(mod){const t=norm(mod);return SV_MODELS.find(m=>m[3].test(t))||null}
+function svLink(mod){
+  const m=svMatch(mod);if(m)return 'https://www.standvirtual.com/carros/'+m[4];
+  const t=norm(mod).split(' '),b=BRANDS[t[0]];
+  if(b&&t[1]&&/^[a-z0-9-]+$/.test(t[1]))return 'https://www.standvirtual.com/carros/'+b+'/'+t[1];
+  return b?'https://www.standvirtual.com/carros/'+b:'https://www.standvirtual.com/carros';
+}
 function estimate(){
-  const base={cit:16000,fam:22000,suv:30000,pre:42000,com:20000}[car.seg];
   const age=Math.max(0,new Date().getFullYear()-car.ano);
-  let v=base*Math.pow(.86,age);
-  const exp=Math.max(age,1)*15000;
-  v*=Math.min(1.15,Math.max(.6,1-.02*(car.km-exp)/10000));
+  const m=svMatch(car.mod);const [p0,d]=m?[m[1],m[2]]:SV_SEG[car.seg]||SV_SEG.cit;
+  let v=p0*Math.pow(d,age)*Math.pow(SV_KM,Math.max(0,car.km)/10000);
   v*=car.est||1;
   if(car.imp)v*=.97;
-  v*={marca:1.04,misto:1.01,ofi:.99,nsei:.95}[car.onde]||1;
-  v*={docs:1.03,sem:.98,nao:.92}[car.dia]||1;
+  v*={marca:1.03,misto:1.01,ofi:1,nsei:.96}[car.onde]||1;
+  v*={docs:1.02,sem:.98,nao:.93}[car.dia]||1;
   v=Math.max(500,v);
-  return {lo:r50(v*.9),hi:r50(v*1.05),mid:r50(v)};
+  return {mid:r50(v),lo:r50(v*.88),hi:r50(v*1.12),stLo:r50(v*.8),stHi:r50(v*.9),ptLo:r50(v*.92),ptHi:r50(v*1.0),exact:!!m,link:svLink(car.mod)};
 }
 
 function ficha(){
@@ -725,11 +744,16 @@ function renderS2(){
   $('s2').innerHTML=`<div class="est">
    <div>
     <p class="note" style="margin:0">${esc(car.mod)} · ${car.ano} · ${car.km.toLocaleString('pt-PT')} km · ${esc(car.mat)}</p>
-    <h3 style="font-size:24px;margin:10px 0 6px">Estimativa de mercado</h3>
-    <div class="big">${eur(e.lo)} – ${eur(e.hi)}</div>
+    <h3 style="font-size:24px;margin:10px 0 6px">Preço em anúncios de carros parecidos</h3>
+    <div class="big rng"><span>${eur(e.lo)}</span> – <span>${eur(e.hi)}</span></div>
     <div class="range"><b></b></div>
-    <p class="note">Valor indicativo. O preço final vem das ofertas reais da rede, e pode ficar acima.</p>
-    <p style="margin:8px 0 0">Quer <b>${eur(car.pret)}</b>.</p>
+    <p class="note">${e.exact?'Calculado a partir de anúncios reais deste modelo no Standvirtual, para o ano e os km do seu carro.':'Ainda não temos dados deste modelo: usámos a média de carros do mesmo tipo. Compare no Standvirtual.'} <a href="${e.link}" target="_blank" rel="noopener">Ver carros parecidos no Standvirtual</a></p>
+    <div class="exp">
+     <div><span>Ofertas esperadas de stands</span><b>${eur(e.stLo)} – ${eur(e.stHi)}</b></div>
+     <div><span>Ofertas esperadas de particulares</span><b>${eur(e.ptLo)} – ${eur(e.ptHi)}</b></div>
+    </div>
+    <p class="note">O preço dos anúncios é o que se pede, não o que se recebe. Os stands precisam de margem para preparar e revender o carro. Os particulares costumam pagar mais.</p>
+    <p style="margin:8px 0 0">Quer <b>${eur(car.pret)}</b>.${car.pret>e.hi*1.05?' <span class="warnp">Está acima do preço dos anúncios: pode receber poucas ofertas a esse valor.</span>':''}</p>
     <ul class="check"><li>Ofertas de stands: dinheiro rápido, recolha em 48h</li><li>Ofertas de particulares: costumam pagar mais, com visita</li><li>Não paga nada, aceite ou não</li></ul>
    </div>
    <div>
@@ -784,7 +808,7 @@ function startAuction(){
     <p class="note">A melhor proposta profissional. Se nenhum particular pagar mais, é o valor que tem garantido.</p>
     <p style="margin:10px 0 0">Pede <b>${eur(car.pret)}</b>${car.pmin?`<br>O seu mínimo: <b>${eur(car.pmin)}</b> <span class="note">(os compradores não veem)</span>`:''}</p>
     <p class="note">Quando o leilão terminar, tem 48 horas para decidir. As ofertas mantêm-se válidas até lá.</p>
-    <p class="note">Estimativa: ${eur(car.e.lo)} – ${eur(car.e.hi)}</p></aside>
+    <p class="note">Anúncios parecidos: ${eur(car.e.lo)} – ${eur(car.e.hi)}</p></aside>
   </div>`;
   $('again7').onclick=()=>{$('nmsg').textContent='Combinado. O carro volta a leilão daqui a 7 dias e avisamos por SMS. Não paga nada por isso.'};
   $('talk').onclick=()=>{$('nmsg').textContent='Vamos ligar-lhe para ver se faz sentido ajustar o preço mínimo ou melhorar as fotos.'};
@@ -794,7 +818,7 @@ function startAuction(){
     left=Math.max(0,left-1800-Math.floor(Math.random()*900));
     $('clock').textContent=fmt(left);
     if(k<order.length&&Math.random()<.6){
-      const [t,z,name]=order[k++],p=t==='Particular',f=p?.98+Math.random()*.1:.86+Math.random()*.11;
+      const [t,z,name]=order[k++],p=t==='Particular',f=p?.92+Math.random()*.08:.8+Math.random()*.1;
       offers.push({t,z,name,v:r50(mid*f),visit:p,until:deadline()});renderOffers();
     }
     if(left===0||(k>=order.length&&left<6*3600)){clearInterval(timer);$('clock').textContent='Terminado'}
