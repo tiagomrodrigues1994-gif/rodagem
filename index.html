@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rodagem — vender carro</title>
+<meta name="claude:search" content="Protótipo de site para vender um carro usado à melhor oferta de uma rede de stands e compradores particulares. O vendedor escreve a matrícula numa placa ao estilo português, indica origem e historial de revisões, recebe uma estimativa, junta fotos guiadas e vê as ofertas a chegar num leilão de 24 horas. Tem registo com perfil de vendedor ou comprador, uma área do comprador com ofertas seladas, um painel de administração com comissões e aprovações, ajuda de IA para descrições, fotos e dúvidas, selo de verificação, acompanhamento da venda e papelada, perguntas frequentes, tabela de comissões com simulador para compradores e contacto por WhatsApp. Visual azul e branco inspirado nas matrículas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday-to-occasion: confiante, rápido, honesto
+   IDEA a matrícula portuguesa + o quadro de ofertas de um leilão de stands
+   PICTURE a placa gigante onde se escreve a matrícula, depois o quadro de ofertas ao vivo
+   COLOUR branco de placa, azul UE dominante em campos largos, amarelo das estrelas como acento
+   TYPE Barlow Condensed (letra de matrícula) + Barlow
+   LAYOUT banda azul com título curto e o cartão do processo por baixo; no telemóvel tudo numa coluna */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#08112b);--ink:light-dark(#0c1326,#eef2ff);--soft:light-dark(#4a5470,#a9b4d6);--blue:#0b3ea8;--blue2:light-dark(#e8eefc,#13214a);--card:light-dark(#ffffff,#0f1b3d);--line:light-dark(#d6dcec,#26345f);--yel:#ffd400;--ok:light-dark(#0a7a45,#4fd39a);--warn:light-dark(#a35a00,#ffb44d);--hi:light-dark(#0b3ea8,#8fb0ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;letter-spacing:-.01em;margin:0;text-wrap:balance}
+h2{font-size:clamp(32px,4.4vw,46px)}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+button,input,select{font:inherit;font-size:16px}
+.btn{min-height:48px;padding:0 22px;border-radius:10px;border:0;background:var(--yel);color:#0c1326;font-weight:700;cursor:pointer}
+.btn:hover{filter:brightness(1.05)}.btn:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn.blue{background:var(--blue);color:#fff}
+.note{font-size:13px;color:var(--soft)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px max(5vw,16px);background:var(--blue);color:#fff}
+.logo{display:flex;align-items:center;gap:10px;font:800 26px/1 "Barlow Condensed",sans-serif;color:#fff;text-decoration:none}
+.logo i{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:7px;background:#fff;color:var(--blue);font-style:normal;font-size:18px}
+nav .links{display:flex;gap:18px;flex-wrap:wrap}nav .links a{color:#fff;text-decoration:none;font-weight:600}
+nav .links a:hover{text-decoration:underline}
+</style>
+<style>
+.testbar{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 16px;background:var(--yel);color:#0c1326;font-size:14px;font-weight:600;text-align:center}
+.testbar button{min-height:36px;padding:0 12px;border-radius:8px;border:2px solid #0c1326;background:transparent;color:#0c1326;font-weight:700;cursor:pointer}
+</style>
+<div class="testbar" role="note"><span>Versão de teste: as ofertas e os dados são fictícios. Não coloque dados verdadeiros.</span><button id="fbOpen">Dar opinião</button></div>
+<nav>
+  <a class="logo" href="#topo"><i>R</i>Rodagem</a>
+  <div class="links"><a href="#como">Como funciona</a><a href="#garantias">Garantias</a><a href="#faq">Perguntas</a><a href="#rede">Quero comprar carros</a></div>
+</nav>
+
+<style>
+.hero{background:var(--blue);color:#fff;padding-top:clamp(20px,3vw,40px)}
+.hero h1{font-size:clamp(34px,5vw,52px);max-width:16ch}
+.hero p.lead{font-size:17px;max-width:56ch;margin:10px 0 22px;color:#dbe4ff}
+.card{background:var(--card);color:var(--ink);border-radius:18px;padding:clamp(16px,3vw,32px);box-shadow:0 14px 0 -6px rgba(0,0,0,.18)}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:22px}
+.steps span{flex:1 1 92px;padding:8px 10px;border-radius:8px;background:var(--blue2);font-size:14px;font-weight:600;color:var(--soft)}
+.steps span.on{background:var(--blue);color:#fff}.steps span.done{color:var(--ok)}
+.plate{display:flex;align-items:stretch;max-width:560px;border:4px solid #0c1326;border-radius:12px;background:#fff;overflow:hidden;box-shadow:0 3px 0 #0c1326}
+.eu{flex:none;width:58px;background:var(--blue);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:8px 0;font:800 24px/1 "Barlow Condensed",sans-serif}
+.plate input{flex:1;border:0;background:#fff;color:#0c1326;font:800 clamp(38px,8vw,72px)/1 "Barlow Condensed",sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:10px 14px;width:100%;text-align:center}
+.plate input:focus{outline:none}.plate:focus-within{box-shadow:0 3px 0 #0c1326,0 0 0 4px var(--yel)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:14px;margin-top:20px}
+label{display:block;font-size:14px;font-weight:600;margin-bottom:5px}
+.field input,.field select{width:100%;min-height:48px;border:2px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);color:var(--ink)}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:22px}
+.err{color:light-dark(#c62828,#ff8a8a);font-weight:600;font-size:14px}
+fieldset{border:0;padding:0;margin:26px 0 0}
+legend{font:700 22px/1.1 "Barlow Condensed",sans-serif;padding:0;margin-bottom:2px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg label{margin:0;font-weight:600;font-size:15px}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg span{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:2px solid var(--line);border-radius:999px;cursor:pointer;background:var(--bg)}
+.seg input:checked+span{border-color:var(--blue);background:var(--blue);color:#fff}
+.seg input:focus-visible+span{outline:3px solid var(--yel);outline-offset:2px}
+.sub{margin-top:12px}
+.consent{display:flex;gap:10px;align-items:flex-start;margin-top:14px;font-weight:500;font-size:15px}
+.consent input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--blue)}
+.sent{margin-top:18px;border:2px solid var(--ok);border-radius:12px;padding:14px}
+.wamsg{max-width:420px;margin-top:10px;padding:12px 14px;border-radius:4px 14px 14px 14px;background:light-dark(#dcf8c6,#0b3d2c);color:var(--ink);font-size:15px;line-height:1.5}
+.wamsg b{display:block}
+.acct{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:-4px 0 18px;padding:0 0 12px;border-bottom:2px solid var(--line);font-weight:600}
+.link{border:0;background:none;padding:0;min-height:44px;color:var(--hi);font-weight:700;text-decoration:underline;cursor:pointer}
+.pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(max-width:600px){.pick{grid-template-columns:1fr}}
+.pk{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:20px;border:2px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);text-align:left;cursor:pointer}
+.pk:hover,.pk:focus-visible{border-color:var(--blue);outline:none;background:var(--blue2)}
+.pk svg{width:72px;height:auto;color:var(--hi)}
+.pk b{font:800 26px/1.05 "Barlow Condensed",sans-serif}
+.pk span{color:var(--soft)}
+.seg.multi input+span{border-radius:10px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0}
+@media(max-width:700px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{padding:14px;border-radius:12px;background:var(--blue2)}
+.kpi b{display:block;font:800 clamp(28px,4vw,38px)/1 "Barlow Condensed",sans-serif;white-space:nowrap}
+.kpi span{font-size:14px;color:var(--soft)}
+.kpi.main{background:var(--blue);color:#fff}.kpi.main span{color:#dbe4ff}
+.atabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:2px solid var(--line);margin-bottom:14px}
+.atabs button{min-height:44px;padding:0 14px;border:0;background:none;color:var(--soft);font-weight:700;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px}
+.atabs button[aria-current=true]{color:var(--ink);border-bottom-color:var(--blue)}
+.atabs button:focus-visible{outline:3px solid var(--yel)}
+.atabs i{font-style:normal;display:inline-grid;place-items:center;min-width:22px;height:22px;margin-left:6px;border-radius:11px;background:var(--yel);color:#0c1326;font-size:13px}
+.atab{width:100%;border-collapse:collapse}
+.atab th,.atab td{padding:10px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.atab th{font-size:13px;color:var(--soft);font-weight:600}
+.atab .n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.st{display:inline-block;padding:3px 8px;border-radius:6px;font-size:13px;font-weight:700;white-space:nowrap}
+.st.paga{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.st.por{background:color-mix(in srgb,var(--warn) 20%,transparent);color:var(--warn)}
+.st.re{background:var(--blue2);color:var(--soft)}
+.sm{min-height:40px;padding:0 12px;border-radius:8px;border:2px solid var(--blue);background:transparent;color:var(--ink);font-weight:700;cursor:pointer;margin:2px 4px 2px 0}
+.sm.p{background:var(--blue);color:#fff}
+.empty{padding:18px;color:var(--soft)}
+.scroll{overflow-x:auto}
+@media(max-width:600px){.atab.stack thead{display:none}.atab.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.atab.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.atab.stack td::before{content:attr(data-l);color:var(--soft);text-align:left}}
+.ai{display:none!important}
+.hasai .ai{display:inline-flex!important}
+.hasai div.ai,.hasai p.ai{display:block!important}
+.hasai .aino{display:none}
+.aino{font-size:13px;color:var(--soft)}
+textarea{width:100%;min-height:110px;border:2px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg);color:var(--ink);font:inherit;font-size:16px;resize:vertical}
+textarea:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.desc{margin-top:26px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+@media(max-width:800px){.desc{grid-template-columns:1fr}}
+.aiout{margin-top:10px;font-size:15px}
+.aiout ul{margin:6px 0 0;padding-left:20px}
+.aiout .bad{color:var(--warn);font-weight:600}
+.vb{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:var(--yel);color:#0c1326;font-size:13px;font-weight:800;white-space:nowrap}
+.trk{list-style:none;margin:0;padding:0}
+.trk li{position:relative;padding:0 0 16px 40px;color:var(--soft)}
+.trk li::before{content:"";position:absolute;left:4px;top:3px;width:18px;height:18px;border-radius:50%;border:3px solid var(--line);background:var(--card)}
+.trk li::after{content:"";position:absolute;left:14px;top:24px;bottom:0;width:2px;background:var(--line)}
+.trk li:last-child::after{display:none}
+.trk li.d{color:var(--ink)}.trk li.d::before{background:var(--ok);border-color:var(--ok)}
+.trk li.c{color:var(--ink)}.trk li.c::before{border-color:var(--blue);background:var(--yel)}
+.trk b{display:block;color:var(--ink)}
+.docs{list-style:none;margin:10px 0 0;padding:0}
+.docs li{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.docs small{display:block;color:var(--soft)}
+.contract{margin-top:12px;padding:16px;border:2px solid var(--line);border-radius:12px;background:var(--bg)}
+.contract pre{white-space:pre-wrap;font:15px/1.6 Barlow,sans-serif;margin:0}
+.chat{max-height:300px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;margin:8px 0}
+.chat div{padding:8px 12px;border-radius:12px;font-size:15px;max-width:90%}
+.chat .u{align-self:flex-end;background:var(--blue);color:#fff}
+.chat .a{align-self:flex-start;background:var(--blue2)}
+.chatin{display:flex;gap:6px}.chatin input{flex:1;min-height:44px;border:2px solid var(--line);border-radius:10px;padding:0 10px;background:var(--bg);color:var(--ink)}
+.chatin button{min-height:44px;padding:0 14px;border:0;border-radius:10px;background:var(--blue);color:#fff;font-weight:700;cursor:pointer}
+.cks{display:grid;gap:2px;margin-top:6px}
+.cks label{display:flex;gap:8px;align-items:center;font-size:14px;font-weight:500;margin:0;min-height:32px}
+.cks input{width:18px;height:18px;accent-color:var(--blue)}
+.sm:disabled{opacity:.45;cursor:not-allowed}
+.tour-block{position:fixed;inset:0;z-index:58}
+.tour-hl{position:fixed;z-index:59;border-radius:12px;box-shadow:0 0 0 4px var(--yel),0 0 0 200vmax rgba(5,10,30,.62);pointer-events:none;transition:top .25s,left .25s,width .25s,height .25s}
+.tour-card{position:fixed;z-index:60;width:min(360px,calc(100vw - 32px));background:var(--card);color:var(--ink);border-radius:16px;padding:18px;box-shadow:0 14px 40px rgba(0,0,0,.4);border:2px solid var(--yel)}
+.tour-card h4{font:800 24px/1.1 "Barlow Condensed",sans-serif;margin:0 0 6px}
+.tour-card p{margin:0;font-size:16px}
+.tour-nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.tour-nav .tcount{margin-right:auto;font-size:13px;color:var(--soft)}
+.tour-skip{border:0;background:none;color:var(--soft);text-decoration:underline;cursor:pointer;min-height:40px;font-size:14px}
+@media(max-width:600px){.tour-card{left:16px!important;right:16px;top:auto!important;bottom:16px;width:auto}}
+.rulesbox{margin-top:22px;padding:16px;border-radius:12px;background:var(--blue2)}
+.rulesbox ul{margin:8px 0 0;padding-left:20px}
+.bhead{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:flex-end}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips span{padding:5px 10px;border-radius:999px;border:2px solid var(--line);font-size:14px;font-weight:600}
+.bgrid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:22px;margin-top:18px}
+@media(max-width:800px){.bgrid{grid-template-columns:1fr}}
+.bcar{display:block;width:100%;text-align:left;padding:14px;margin-bottom:10px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);cursor:pointer}
+.bcar[aria-pressed=true]{border-color:var(--blue);background:var(--blue2)}
+.bcar b{display:block;font-size:17px}.bcar small{color:var(--soft);font-size:14px}
+.pics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:12px 0}
+.pics div{aspect-ratio:4/3;border-radius:8px;background:var(--blue2);display:grid;place-items:center;color:var(--hi)}
+.pics svg{width:60%}
+.spec{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0}.spec dt{color:var(--soft)}.spec dd{margin:0;font-weight:600;text-align:right}
+.bid{margin-top:16px;padding:16px;border-radius:12px;background:var(--blue2)}
+.bidrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.bidrow input{width:170px;min-height:48px;border:2px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);color:var(--ink)}
+.pos{margin-top:10px;font-weight:700}.pos.first{color:var(--ok)}.pos.out{color:var(--warn)}
+.rules{margin-top:18px;border:2px solid var(--line);border-radius:12px;padding:0 16px}
+.rules ul{margin:0 0 14px;padding-left:20px}
+</style>
+<header class="hero band" id="topo">
+ <div class="wrap">
+  <h1>Venda o seu carro à melhor oferta em 24 horas.</h1>
+  <p class="lead">Stands e compradores particulares disputam o seu carro. Vê todas as ofertas, escolhe a que quiser e recebe o dinheiro no momento em que entrega as chaves. Para si, é grátis.</p>
+
+  <div class="card" id="app">
+   <div class="acct" id="acct" hidden><span id="acctTxt"></span><button class="link" id="logout">Terminar sessão</button></div>
+
+   <div id="reg">
+    <section id="r0">
+     <h3 style="font-size:30px">Criar conta</h3>
+     <p style="margin:6px 0 18px">Como quer usar a Rodagem?</p>
+     <div class="pick">
+      <button class="pk" data-p="v"><svg viewBox="0 0 64 42" aria-hidden="true"><path d="M6 34h52l-3-10-8-2-6-8H22l-7 8-7 3z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><circle cx="18" cy="35" r="5" fill="currentColor"/><circle cx="46" cy="35" r="5" fill="currentColor"/></svg><b>Quero vender um carro</b><span>Recebe ofertas da rede em 24 horas. É grátis.</span></button>
+      <button class="pk" data-p="c"><svg viewBox="0 0 64 42" aria-hidden="true"><rect x="8" y="6" width="48" height="8" rx="3" fill="currentColor"/><rect x="8" y="18" width="36" height="8" rx="3" fill="currentColor" opacity=".55"/><rect x="8" y="30" width="26" height="8" rx="3" fill="currentColor" opacity=".3"/></svg><b>Quero comprar carros</b><span>Stand ou particular. Recebe carros antes dos anúncios.</span></button>
+     </div>
+     <p class="note" style="margin-top:16px">Já tem conta? <button class="link" id="login">Entrar</button></p>
+     <div id="demo" class="row" hidden><button class="btn ghost" id="dv">Entrar como vendedor de exemplo</button><button class="btn ghost" id="dc">Entrar como comprador de exemplo</button><button class="btn ghost" id="da">Entrar como administrador</button></div>
+    </section>
+
+    <section id="ra" hidden>
+     <h3 style="font-size:30px">Acesso de administrador</h3>
+     <p class="note" style="margin:6px 0 0">Área reservada à gestão da Rodagem.</p>
+     <div class="grid" style="max-width:640px">
+      <div class="field"><label for="am">Email</label><input id="am" type="email" value="admin@rodagem.pt" autocomplete="username"></div>
+      <div class="field"><label for="ap">Palavra-passe</label><input id="ap" type="password" value="exemplo-admin" autocomplete="current-password"></div>
+     </div>
+     <p class="note">Protótipo: credenciais de exemplo já preenchidas.</p>
+     <div class="row"><button class="btn blue" id="ago">Entrar</button><button class="btn ghost back">Voltar</button><span class="err" id="ea" role="alert"></span></div>
+    </section>
+
+    <section id="rv" hidden>
+     <h3 style="font-size:30px">Conta de vendedor</h3>
+     <p class="note" style="margin:6px 0 0">Os seus dados nunca são mostrados aos compradores durante o leilão.</p>
+     <div class="grid">
+      <div class="field"><label for="sn">Nome</label><input id="sn" value="Marta Lopes" autocomplete="name"></div>
+      <div class="field"><label for="st">Telemóvel</label><input id="st" value="910 000 000" inputmode="tel" autocomplete="tel"></div>
+      <div class="field"><label for="se">Email</label><input id="se" type="email" value="marta.lopes@exemplo.pt" autocomplete="email"></div>
+      <div class="field"><label for="sp">Palavra-passe</label><input id="sp" type="password" value="exemplo123" autocomplete="new-password"></div>
+     </div>
+     <label class="consent"><input type="checkbox" id="svt" checked> Li e aceito os termos e a política de privacidade.</label>
+     <label class="consent"><input type="checkbox" id="svm"> Aceito receber por WhatsApp, SMS e email as ofertas e os avisos sobre a minha venda. Posso desligar quando quiser.</label>
+     <div class="row"><button class="btn" id="rvgo">Criar conta e vender o carro</button><button class="btn ghost back">Voltar</button><span class="err" id="ev" role="alert"></span></div>
+    </section>
+
+    <section id="rc" hidden>
+     <h3 style="font-size:30px">Conta de comprador</h3>
+     <p class="note" style="margin:6px 0 0">Leva um minuto. Aprovamos cada conta antes de começar a receber carros.</p>
+     <fieldset style="margin-top:16px"><legend>Sou</legend>
+      <div class="seg" role="radiogroup">
+       <label><input type="radio" name="ct" value="stand" checked><span>Stand / profissional</span></label>
+       <label><input type="radio" name="ct" value="part"><span>Particular</span></label>
+      </div>
+     </fieldset>
+     <div class="grid">
+      <div class="field"><label for="cnome" id="cnomel">Nome do stand</label><input id="cnome" value="Auto Exemplo" autocomplete="organization"></div>
+      <div class="field"><label for="ctel">Telemóvel</label><input id="ctel" value="910 000 002" inputmode="tel" autocomplete="tel"></div>
+      <div class="field"><label for="cmail">Email</label><input id="cmail" type="email" value="compras@exemplo.pt" autocomplete="email"></div>
+      <div class="field"><label for="cpw">Palavra-passe</label><input id="cpw" type="password" value="exemplo123" autocomplete="new-password"></div>
+     </div>
+     <fieldset><legend>Que carros quer receber</legend>
+      <div class="seg multi" id="ftipo" style="margin-top:8px"><label><input type="checkbox" value="Citadino" checked><span>Citadino</span></label><label><input type="checkbox" value="Familiar" checked><span>Familiar</span></label><label><input type="checkbox" value="SUV" checked><span>SUV</span></label><label><input type="checkbox" value="Premium"><span>Premium</span></label><label><input type="checkbox" value="Comercial"><span>Comercial</span></label></div>
+      <div class="seg multi" id="fcomb" style="margin-top:10px"><label><input type="checkbox" value="Gasóleo" checked><span>Gasóleo</span></label><label><input type="checkbox" value="Gasolina" checked><span>Gasolina</span></label><label><input type="checkbox" value="Híbrido"><span>Híbrido</span></label><label><input type="checkbox" value="Elétrico"><span>Elétrico</span></label></div>
+      <div class="grid">
+       <div class="field"><label for="fpmax">Preço até (€)</label><input id="fpmax" type="number" step="500" value="20000"></div>
+       <div class="field"><label for="fkm">Quilómetros até</label><input id="fkm" type="number" step="10000" value="150000"></div>
+       <div class="field"><label for="fzona">Zona</label><select id="fzona"><option>Margem Sul</option><option>Grande Lisboa</option><option>Setúbal e Alentejo</option><option>Todo o país</option></select></div>
+      </div>
+     </fieldset>
+     <div class="rulesbox">
+      <b>Regras da rede</b>
+      <ul>
+       <li>Ofertas seladas: vê só a sua posição, nunca os valores dos outros.</li>
+       <li>A oferta de um stand é vinculativa durante 48 horas após o fim do leilão; a de um particular depende da visita.</li>
+       <li>Desistir sem motivo depois de a oferta ser aceite dá suspensão.</li>
+       <li>Não contacta o vendedor por fora da plataforma.</li>
+       <li>Comissão Rodagem conforme a tabela. Stands: paga quando a oferta é aceite, e só depois recebe matrícula, VIN e contactos; reembolso total se o negócio falhar por causa do vendedor ou do carro. Particulares: só paga no fecho, quando decide comprar o carro depois de o ver.</li>
+      </ul>
+      <label class="consent"><input type="checkbox" id="crules" checked> Aceito as regras da rede, os termos e a política de privacidade.</label>
+      <label class="consent"><input type="checkbox" id="cmsg2"> Aceito receber por WhatsApp, SMS e email os alertas de carros e as mensagens sobre as minhas ofertas. Posso desligar quando quiser.</label>
+     </div>
+     <div class="row"><button class="btn" id="rcgo">Pedir adesão</button><button class="btn ghost back">Voltar</button><span class="err" id="ec" role="alert"></span></div>
+    </section>
+
+    <section id="rok" hidden>
+     <h3 style="font-size:30px">Pedido recebido</h3>
+     <p id="rokTxt" style="max-width:62ch"></p>
+     <p class="note" id="rokSave"></p>
+     <div class="row"><button class="btn blue" id="rokgo">Ver a área do comprador (exemplo de conta aprovada)</button></div>
+    </section>
+   </div>
+
+   <div id="sell" hidden>
+   <div class="steps" id="steps"><span>1 · O carro</span><span>2 · Fotos</span><span>3 · Detalhes</span><span>4 · Ofertas</span><span>5 · Venda</span></div>
+
+   <section id="s1">
+    <label for="mat">Matrícula</label>
+    <div class="plate"><div class="eu"><svg width="30" height="30" viewBox="-15 -15 30 30" aria-hidden="true"><g fill="#ffd400" id="stars"></g></svg>P</div><input id="mat" maxlength="8" placeholder="AA-00-AA" autocomplete="off" value="AT-27-PQ"></div>
+    <div class="grid">
+     <div class="field"><label for="mod">Marca e modelo</label><input id="mod" value="Renault Clio 1.5 dCi"></div>
+     <div class="field"><label for="seg">Tipo</label><select id="seg"><option value="cit" selected>Citadino</option><option value="fam">Familiar / carrinha</option><option value="suv">SUV</option><option value="pre">Premium</option><option value="com">Comercial</option></select></div>
+     <div class="field"><label for="ano">Ano</label><input id="ano" type="number" min="1995" value="2018"></div>
+     <div class="field"><label for="km">Quilómetros</label><input id="km" type="number" min="0" step="1000" value="112000"></div>
+    </div>
+    <div class="grid">
+     <div class="field"><label for="pret">Quanto quer pelo carro (€)</label><input id="pret" type="number" min="300" step="100" value="5500" inputmode="numeric"></div>
+    </div>
+    <p class="note">Só precisamos disto para começar. Os outros dados pedimos depois das fotos.</p>
+    <div class="row"><button class="btn" id="go1">Ver quanto vale</button><span class="err" id="e1" role="alert"></span></div>
+   </section>
+
+   <section id="s2" hidden></section>
+   <section id="sd" hidden>
+    <h3 style="font-size:28px;margin:0 0 4px">Mais alguns dados</h3>
+    <p class="note" style="margin:0 0 6px">É isto que dá confiança aos compradores e faz subir as ofertas.</p>
+    <div class="grid">
+     <div class="field"><label for="est">Estado</label><select id="est"><option value="1.05">Muito bom</option><option value="1" selected>Bom, uso normal</option><option value="0.88">Precisa de reparações</option></select></div>
+     <div class="field"><label for="cp">Código postal</label><input id="cp" value="2845-000" inputmode="numeric"></div>
+     <div class="field"><label for="vin">VIN (n.º de quadro, no DUA)</label><input id="vin" maxlength="17" value="VF15RBF0A59234718" autocomplete="off" style="text-transform:uppercase"></div>
+    </div>
+
+    <fieldset>
+     <legend>Origem do carro</legend>
+     <div class="seg" role="radiogroup">
+      <label><input type="radio" name="org" value="nac" checked><span>Nacional</span></label>
+      <label><input type="radio" name="org" value="imp"><span>Importado</span></label>
+     </div>
+     <div class="grid sub" id="impbox" hidden>
+      <div class="field"><label for="pais">Importado de</label><select id="pais"><option>Alemanha</option><option>França</option><option>Bélgica</option><option>Espanha</option><option>Países Baixos</option><option>Luxemburgo</option><option>Suíça</option><option>Itália</option><option>Reino Unido</option><option>Outro país</option></select></div>
+      <div class="field"><label for="aimp">Ano de importação</label><input id="aimp" type="number" min="1995" value="2021"></div>
+      <div class="field"><label for="isv">ISV pago e legalizado em Portugal</label><select id="isv"><option>Sim</option><option>Em processo</option></select></div>
+     </div>
+    </fieldset>
+
+    <fieldset>
+     <legend>Manutenção</legend>
+     <div class="grid" style="margin-top:8px">
+      <div class="field"><label for="onde">Onde fez as revisões</label><select id="onde"><option value="marca">Sempre na marca</option><option value="misto" selected>Na marca e em oficinas</option><option value="ofi">Em oficinas independentes</option><option value="nsei">Não sei</option></select></div>
+      <div class="field"><label for="dia">Revisões em dia?</label><select id="dia"><option value="docs" selected>Sim, com livro ou faturas</option><option value="sem">Sim, sem comprovativos</option><option value="nao">Não, está em atraso</option></select></div>
+      <div class="field"><label for="ult">Última revisão</label><input id="ult" type="month" value="2026-05"></div>
+      <div class="field"><label for="cred">Tem crédito por pagar?</label><select id="cred"><option value="nao" selected>Não</option><option value="sim">Sim</option></select></div>
+     </div>
+    </fieldset>
+
+    <fieldset>
+     <legend>Preço mínimo</legend>
+     <div class="grid" style="margin-top:8px">
+      <div class="field"><label for="pmin">Mínimo que aceita (€), opcional</label><input id="pmin" type="number" min="0" step="100" value="4800" inputmode="numeric"></div>
+     </div>
+     <p class="note">Os compradores veem o valor que quer. O mínimo fica só para si: avisamos quando uma oferta o ultrapassa.</p>
+    </fieldset>
+
+    <fieldset>
+     <legend>Regras para quem vende</legend>
+     <div class="rulesbox" style="margin-top:8px">
+      <ul style="margin-top:0">
+       <li>A ficha e as fotos correspondem ao estado real do carro, e o carro está em seu nome.</li>
+       <li>Aceitar uma oferta compromete-o a vender por esse valor. Um stand já pagou a comissão nessa altura; um particular ainda vai ver o carro.</li>
+       <li>Se desistir depois de aceitar, sem motivo, o comprador é reembolsado e a sua conta é suspensa.</li>
+       <li>Não vende o carro por fora a compradores que conheceu através da Rodagem.</li>
+      </ul>
+      <label class="consent"><input type="checkbox" id="srules"> Aceito as regras para quem vende.</label>
+     </div>
+    </fieldset>
+
+    <fieldset>
+     <legend>Partilha de dados</legend>
+     <label class="consent"><input type="checkbox" id="ok" checked> Autorizo que o meu nome, contacto, a matrícula e o VIN sejam enviados só ao comprador cuja oferta eu aceitar. Durante o leilão, nenhum comprador vê estes dados.</label>
+    </fieldset>
+
+    <div class="row"><button class="btn" id="goD">Pôr à venda durante 24h</button><button class="btn ghost" id="backD">Voltar às fotos</button><span class="err" id="eD" role="alert"></span></div>
+   </section>
+
+   <section id="s3" hidden></section>
+   <section id="s4" hidden></section>
+   </div>
+
+   <div id="buy" hidden>
+    <div class="bhead">
+     <div><h3 style="font-size:26px">Carros para si</h3><p class="note" style="margin:4px 0 0">Conta de exemplo já aprovada. Só vê carros que encaixam nos seus filtros.</p></div>
+     <div class="chips" id="bchips"></div>
+    </div>
+    <div class="bgrid">
+     <div id="blist"></div>
+     <div id="bdet"></div>
+    </div>
+    <div class="sent" style="border-color:var(--line)" id="bex"></div>
+    <details class="rules"><summary>Regras que aceitou no registo</summary>
+     <ul>
+      <li>As ofertas são seladas: não vê os valores dos outros compradores, só a sua posição.</li>
+      <li>A oferta de um stand é vinculativa durante 48 horas após o fim do leilão. A de um particular fica dependente da visita.</li>
+      <li>Desistir sem motivo depois de a oferta ser aceite dá suspensão da rede.</li>
+      <li>Não contacta o vendedor por fora da plataforma. Os contactos são partilhados quando a oferta é aceite.</li>
+      <li>Paga no momento da entrega, por transferência imediata, com o carro à sua frente. Recebe contrato, declaração de pagamento e pedido de registo assinados.</li>
+      <li>Stands: a comissão é paga quando a oferta é aceite, antes de receber os dados do carro, e é reembolsada se o negócio falhar por causa do vendedor ou do carro. Particulares: só pagam a comissão no fecho, quando compram o carro.</li>
+     </ul>
+    </details>
+   </div>
+
+   <div id="adm" hidden>
+    <div class="bhead"><div><h3 style="font-size:30px">Painel de gestão</h3><p class="note" style="margin:4px 0 0">Dados de exemplo de dezembro. Aprovações e negócios feitos nesta sessão aparecem aqui.</p></div></div>
+    <div class="kpis" id="kpis"></div>
+    <div class="atabs" id="atabs" role="navigation" aria-label="Secções do painel">
+     <button data-t="deals" aria-current="true">Comissões</button><button data-t="pend">Compradores a aprovar</button><button data-t="rev">Carros a rever</button><button data-t="auc">Leilões a decorrer</button><button data-t="ins">Inscritos</button>
+    </div>
+    <div id="apane"></div>
+    <div class="msg" id="amsg" role="status"></div>
+   </div>
+  </div>
+  <p class="note" style="color:#c9d5ff;margin-top:14px">Protótipo: a estimativa usa uma fórmula de demonstração e as ofertas são simuladas.</p>
+ </div>
+</header>
+
+<style>
+.est{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px;align-items:start}
+@media(max-width:800px){.est{grid-template-columns:1fr}}
+.big{font:800 clamp(40px,7vw,64px)/1 "Barlow Condensed",sans-serif;white-space:nowrap}
+.range{position:relative;height:14px;border-radius:7px;background:var(--blue2);margin:16px 0 6px}
+.range b{position:absolute;inset:0 18% 0 22%;border-radius:7px;background:var(--blue)}
+.ficha{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0}
+.ficha span{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:8px;background:var(--blue2);font-size:14px;font-weight:600}
+.ficha span::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.ficha span.w::before{background:var(--warn)}
+.ph{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media(max-width:520px){.ph{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.slot{position:relative;aspect-ratio:4/3;border:2px dashed var(--line);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;font-size:13px;font-weight:600;color:var(--soft);cursor:pointer;overflow:hidden;background-size:cover;background-position:center;margin:0}
+.slot svg{width:64%;height:auto;max-height:55%;color:var(--hi);opacity:.75}
+.slot.ok{border:2px solid var(--ok);color:#fff;text-shadow:0 1px 3px #000}.slot.ok svg{display:none}
+.slot input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.check{list-style:none;padding:0;margin:12px 0 0}.check li{padding:4px 0 4px 26px;position:relative}
+.check li::before{content:"";position:absolute;left:0;top:9px;width:14px;height:8px;border-left:3px solid var(--ok);border-bottom:3px solid var(--ok);transform:rotate(-45deg)}
+</style>
+
+<style>
+.board{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:22px}
+@media(max-width:800px){.board{grid-template-columns:1fr}}
+.timer{font:800 44px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.offer{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 14px;border:2px solid var(--line);border-radius:12px;margin-bottom:8px;animation:in .45s ease-out}
+.offer.best{border-color:var(--blue);background:var(--blue2)}
+.offer .tag{font-size:12px;font-weight:700;padding:3px 8px;border-radius:6px;background:var(--blue2);white-space:nowrap}
+.offer.best .tag{background:var(--blue);color:#fff}
+.offer .v{font:800 28px/1 "Barlow Condensed",sans-serif;white-space:nowrap}
+.offer small{display:block;color:var(--soft);font-size:13px}
+.offer .up{color:var(--ok);font-weight:700}
+.offer button{min-height:44px;padding:0 14px;border-radius:9px;border:2px solid var(--blue);background:transparent;color:var(--ink);font-weight:700;cursor:pointer}
+.offer.best button{background:var(--blue);color:#fff}
+@media(max-width:520px){.offer{grid-template-columns:minmax(0,1fr) auto}.offer .tag{grid-column:1/-1;justify-self:start}.offer button{grid-column:1/-1}}
+@keyframes in{from{opacity:0;transform:translateY(-8px)}}
+.side{background:var(--blue2);border-radius:14px;padding:16px}
+.floor{font-weight:700;color:var(--ok)}
+.wait{color:var(--soft);font-size:14px;padding:10px 0}
+.none{margin-top:14px;padding:14px;border:2px dashed var(--line);border-radius:12px}
+.none .row{margin-top:10px}
+.msg{margin-top:10px;font-weight:600}
+</style>
+
+<style>
+.done{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+@media(max-width:800px){.done{grid-template-columns:1fr}}
+.tl{list-style:none;margin:0;padding:0;counter-reset:t}
+.tl li{position:relative;padding:0 0 18px 44px;counter-increment:t}
+.tl li::before{content:counter(t);position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:700}
+.tl li::after{content:"";position:absolute;left:14px;top:32px;bottom:2px;width:2px;background:var(--line)}
+.tl li:last-child::after{display:none}
+.sum{border:2px solid var(--line);border-radius:14px;padding:18px}
+.sum dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:12px 0 0}.sum dt{color:var(--soft)}.sum dd{margin:0;font-weight:600;text-align:right}
+</style>
+
+<style>
+.how{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:28px}
+@media(max-width:900px){.how{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.how{grid-template-columns:1fr}}
+.how div{border-top:4px solid var(--blue);padding-top:14px}
+.how h3{font-size:24px;margin:10px 0 6px}
+.how svg{width:56px;height:56px}
+</style>
+<section class="band" id="como">
+ <div class="wrap">
+  <h2>Como funciona</h2>
+  <div class="how">
+   <div><svg viewBox="0 0 56 56"><rect x="4" y="16" width="48" height="24" rx="4" fill="#fff" stroke="currentColor" stroke-width="3"/><rect x="4" y="16" width="10" height="24" rx="3" fill="#0b3ea8"/><path d="M20 28h26" stroke="#0c1326" stroke-width="4" stroke-linecap="round"/></svg><h3>Descreve o carro</h3><p>Matrícula, origem, revisões e as fotos que pedimos. Demora uns minutos.</p></div>
+   <div><svg viewBox="0 0 56 56"><circle cx="28" cy="28" r="22" fill="none" stroke="currentColor" stroke-width="3"/><path d="M28 14v14l9 6" stroke="#0b3ea8" stroke-width="4" stroke-linecap="round" fill="none"/></svg><h3>24 horas de ofertas</h3><p>A nossa rede de stands e compradores particulares licita pelo seu carro.</p></div>
+   <div><svg viewBox="0 0 56 56"><rect x="8" y="10" width="40" height="10" rx="3" fill="#0b3ea8"/><rect x="8" y="24" width="30" height="10" rx="3" fill="currentColor" opacity=".35"/><rect x="8" y="38" width="22" height="10" rx="3" fill="currentColor" opacity=".2"/></svg><h3>Escolhe a melhor</h3><p>Aceita a oferta que preferir, ou recusa todas sem pagar nada.</p></div>
+   <div><svg viewBox="0 0 56 56"><rect x="6" y="14" width="44" height="28" rx="5" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="28" cy="28" r="7" fill="#ffd400" stroke="currentColor" stroke-width="2"/></svg><h3>Recebe e entrega</h3><p>O comprador paga-lhe diretamente. Só depois entrega o carro e o DUA.</p></div>
+  </div>
+ </div>
+</section>
+
+<style>
+.guar{background:var(--blue2)}
+.gl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:24px}
+@media(max-width:800px){.gl{grid-template-columns:1fr}}
+.gl div{background:var(--card);border-radius:14px;padding:20px}
+.gl b{display:block;font:800 40px/1 "Barlow Condensed",sans-serif;color:var(--hi)}
+.gl h3{font-size:24px;margin:8px 0 6px}
+</style>
+<section class="band guar" id="garantias">
+ <div class="wrap">
+  <h2>O que prometemos, preto no branco</h2>
+  <div class="gl">
+   <div><b>0 €</b><h3>Grátis para quem vende</h3><p>Sem comissões, sem custos de armazenamento, sem surpresas. A nossa comissão é paga por quem compra.</p></div>
+   <div><b>= foto</b><h3>O preço não cai na entrega</h3><p>Fotos, historial e checklist são feitos antes das ofertas. Se o carro corresponde ao que mostrou, a oferta mantém-se.</p></div>
+   <div><b>Na hora</b><h3>Dinheiro e chaves ao mesmo tempo</h3><p>Pagamento e entrega acontecem no mesmo momento, com transferência imediata e contrato assinado pelos dois. Ninguém fica com o carro e o dinheiro ao mesmo tempo.</p></div>
+  </div>
+ </div>
+</section>
+
+<style>
+.faqw{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:32px}
+@media(max-width:800px){.faqw{grid-template-columns:1fr}}
+details{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;padding:16px 0;font-weight:700;font-size:17px;list-style:none;display:flex;justify-content:space-between;gap:12px}
+summary::after{content:"+";font-size:22px;line-height:1;color:var(--hi)}
+details[open] summary::after{content:"−"}
+details p{margin:0 0 16px;color:var(--soft)}
+</style>
+<section class="band" id="faq">
+ <div class="wrap faqw">
+  <div><h2>Perguntas frequentes</h2><p>Não encontra a sua? Fale connosco pelo WhatsApp, respondemos no próprio dia.</p></div>
+  <div>
+   <details><summary>Sou obrigado a aceitar alguma oferta?</summary><p>Não. Pode recusar todas as ofertas e não paga nada. Também pode voltar a pôr o carro em leilão mais tarde.</p></details>
+   <details><summary>O carro ainda tem crédito. Posso vender?</summary><p>Pode. O comprador liquida o valor em dívida diretamente à financeira e o restante é pago a si. Tratamos da declaração de distrate com a financeira.</p></details>
+   <details><summary>O meu carro é importado. Faz diferença?</summary><p>Indique o país de origem e o ano de importação. Desde que esteja legalizado em Portugal, os compradores licitam normalmente. Ter o historial de revisões do país de origem ajuda a subir as ofertas.</p></details>
+   <details><summary>Não tenho o livro de revisões. E agora?</summary><p>Faturas de oficina também servem. Sem comprovativos o carro vende-se na mesma, mas as ofertas costumam ser mais baixas.</p></details>
+   <details><summary>Quem trata do registo de propriedade?</summary><p>Assinam os dois o pedido de registo no dia da entrega e o comprador submete-o. Recebe o comprovativo para cancelar o seguro.</p></details>
+   <details><summary>E se o comprador não aparecer?</summary><p>Os particulares pagam um sinal para reservar a visita. Se faltarem, o sinal fica consigo e o carro volta a ter a oferta seguinte.</p></details>
+   <details><summary>O que é o selo "Verificado Rodagem"?</summary><p>Antes do leilão, vamos ver o carro durante uns 20 minutos e confirmamos a ficha e as fotos. Os carros verificados recebem ofertas mais altas, porque o comprador sabe que não há surpresas. É grátis.</p></details>
+   <details><summary>Quando recebo o dinheiro?</summary><p>No momento da entrega. O comprador faz uma transferência imediata à sua frente, o dinheiro entra na sua conta em segundos, e só então entrega as chaves e o DUA. No mesmo momento assinam o contrato, a declaração de que recebeu o pagamento e o pedido de registo.</p></details>
+   <details><summary>Como fica o comprador protegido?</summary><p>Antes do leilão confirmamos na certidão de registo automóvel que o carro está em nome do vendedor e se tem ónus ou penhoras, e confirmamos a identidade do vendedor. Na entrega, o comprador paga com o carro à frente e sai com o contrato assinado, a declaração de pagamento recebido, o pedido de registo assinado, o comprovativo bancário, o DUA e as chaves.</p></details>
+   <details><summary>Posso usar uma conta de garantia?</summary><p>Sim, para quem preferir. O comprador deposita o valor numa conta de garantia de uma entidade autorizada, ou na conta-cliente de um advogado ou solicitador, e o dinheiro só é libertado ao vendedor quando o comprador confirma que recebeu o carro e os documentos.</p></details>
+  </div>
+ </div>
+</section>
+
+<style>
+.who{background:var(--blue2)}
+.whow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px;align-items:center}
+@media(max-width:600px){.whow{grid-template-columns:1fr}}
+.av{width:120px;height:120px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font:800 44px/1 "Barlow Condensed",sans-serif}
+.who p{max-width:62ch}
+</style>
+<section class="band who" id="quem">
+ <div class="wrap whow">
+  <div class="av" aria-hidden="true">TR</div>
+  <div><h2>Quem está por trás</h2>
+   <p>Sou o Tiago. Criei a Rodagem para que vender um carro deixe de ser uma dor de cabeça: o vendedor vê todas as ofertas, decide com calma e recebe o dinheiro no momento em que entrega as chaves. Do outro lado está uma rede de stands e compradores que conheço e com quem trabalho diretamente.</p>
+   <p class="note">Texto e fotografia provisórios.</p></div>
+ </div>
+</section>
+
+<style>
+.net{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:800px){.net{grid-template-columns:1fr}}
+.net ul{padding-left:20px}
+.ok-msg{padding:14px;border-radius:10px;background:var(--blue2);font-weight:600}
+.fee{width:100%;border-collapse:collapse;margin-top:10px}
+.fee th,.fee td{padding:10px 4px;border-bottom:1px solid var(--line);text-align:left}
+.fee td:last-child,.fee th:last-child{text-align:right;white-space:nowrap;font-weight:700}
+.fee th{font-size:14px;color:var(--soft);font-weight:600}
+.fee td{font-variant-numeric:tabular-nums}
+.fee tr.hit td{background:var(--blue2)}
+.calc{margin-top:16px;padding:14px;border-radius:12px;background:var(--blue2)}
+.calcrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.calcrow input{width:150px;min-height:48px;border:2px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);color:var(--ink)}
+.calcrow output{margin-left:auto;font:800 28px/1.1 "Barlow Condensed",sans-serif;white-space:nowrap}
+.terms{list-style:none;padding:0;margin:16px 0 0}
+.terms li{padding:7px 0;border-bottom:1px solid var(--line)}
+</style>
+<section class="band" id="rede">
+ <div class="wrap net">
+  <div>
+   <h2>Compra carros? Entre na rede.</h2>
+   <p>Recebe os carros antes de chegarem aos anúncios, com fotos, origem, historial de revisões e o preço que o dono quer. Licita só no que lhe interessa.</p>
+   <ul><li>Stands: leilões de 24h, recolha combinada connosco.</li><li>Particulares: oferta com visita marcada e sinal para reservar.</li></ul>
+   <h3 style="font-size:28px;margin-top:26px">Comissão clara, só quando compra</h3>
+   <p style="margin:6px 0 0">A comissão é o que a Rodagem cobra pelo serviço: encontrar o carro, verificar a ficha, organizar o leilão e tratar da papelada. É um valor fixo por carro, conforme o preço final, e nunca passa de <b>8% do valor do carro</b>.</p>
+   <p style="margin:8px 0 0">Não entra no preço do carro: o valor que oferece vai inteiro para o vendedor e a comissão é paga à parte, com fatura.</p>
+   <table class="fee"><thead><tr><th>Preço final do carro</th><th>Comissão</th></tr></thead><tbody>
+    <tr><td>Até 3.000 €</td><td>150 €</td></tr>
+    <tr><td>3.001 € a 5.000 €</td><td>250 €</td></tr>
+    <tr><td>5.001 € a 10.000 €</td><td>400 €</td></tr>
+    <tr><td>10.001 € a 15.000 €</td><td>500 €</td></tr>
+    <tr><td>15.001 € a 25.000 €</td><td>750 €</td></tr>
+    <tr><td>25.001 € a 50.000 €</td><td>1.000 €</td></tr>
+    <tr><td>50.001 € a 100.000 €</td><td>1.500 €</td></tr>
+    <tr><td>100.001 € a 200.000 €</td><td>2.000 €</td></tr>
+    <tr><td>Acima de 200.000 €</td><td>2.500 €</td></tr>
+   </tbody></table>
+   <div class="calc"><label for="cpx">Simule: preço do carro</label>
+    <div class="calcrow"><input id="cpx" type="number" min="0" step="100" value="8500" inputmode="numeric"><span>€</span><output id="cfee"></output></div></div>
+   <ul class="terms">
+    <li><b>Sem adesão nem mensalidade.</b> Registar-se e licitar é grátis.</li>
+    <li><b>Stands: só paga se a sua oferta for aceite.</b> Recebe o valor e a forma de pagamento na mensagem de aceitação, com fatura. Os dados do carro e do vendedor chegam assim que paga.</li>
+    <li><b>Particulares: só paga no fecho.</b> Vê o carro primeiro e só paga a comissão quando decide comprar, no dia da compra.</li>
+    <li><b>Reembolso total</b> se o negócio falhar por causa do vendedor ou do carro (ónus, penhora, carro diferente da ficha).</li>
+    <li><b>Sem custos escondidos.</b> O preço que licita vai inteiro para o vendedor; a comissão é paga à parte.</li>
+    <li><b>Para quem vende é sempre grátis.</b></li>
+   </ul>
+  </div>
+  <div class="card" style="box-shadow:none;border:2px solid var(--line)">
+   <h3 style="font-size:28px">Como entrar</h3>
+   <ol class="tl" style="margin-top:16px">
+    <li><b>Cria a conta de comprador</b><br>Só o nome, o telemóvel e o email. Leva um minuto.</li>
+    <li><b>Escolhe os carros que quer receber</b><br>Tipo, combustível, preço, quilómetros e zona.</li>
+    <li><b>Validamos a sua conta</b><br>Normalmente no próprio dia.</li>
+    <li><b>Começa a receber carros</b><br>Alerta por WhatsApp ou email sempre que entra um que encaixa.</li>
+   </ol>
+   <div class="row"><button class="btn blue" id="joinbtn">Criar conta de comprador</button></div>
+  </div>
+ </div>
+</section>
+
+<style>
+footer{background:var(--blue);color:#dbe4ff;padding:32px max(5vw,16px);font-size:14px}
+footer .wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+@media(max-width:700px){footer .wrap{grid-template-columns:1fr}}
+footer b{color:#fff;display:block;margin-bottom:6px}
+footer a{color:#fff}
+footer p{margin:0 0 4px}
+</style>
+<footer><div class="wrap">
+ <div><b>Rodagem</b><p>Intermediação na venda de automóveis usados.</p><p>Empresa, NIF e morada: a preencher</p></div>
+ <div><b>Contactos</b><p>Telefone e WhatsApp: a definir</p><p>Email: a definir</p><p>Segunda a sábado, 9h às 20h</p></div>
+ <div><b>Legal</b><p><a href="https://www.livroreclamacoes.pt">Livro de Reclamações Eletrónico</a></p><p>Política de privacidade (RGPD)</p><p>Termos e condições</p></div>
+</div></footer>
+
+<style>
+.wa{position:fixed;right:16px;bottom:16px;z-index:20;display:flex;align-items:center;gap:8px;min-height:52px;padding:0 18px;border-radius:999px;border:0;background:#0f7a3f;color:#fff;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer}
+.wa svg{width:22px;height:22px}
+.wa span{white-space:nowrap}
+@media(max-width:600px){.wa{width:56px;height:56px;padding:0;justify-content:center;border-radius:50%}.wa span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.wa svg{width:26px;height:26px}body{padding-bottom:76px}}
+.wap{position:fixed;right:16px;bottom:80px;z-index:20;width:min(320px,calc(100vw - 32px));background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:14px;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.wap p{margin:0 0 8px}
+</style>
+<button class="wa" id="wa" aria-expanded="false" aria-controls="wap"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 20Zm4.4-5.9c-.2-.1-1.4-.7-1.6-.8s-.4-.1-.5.1-.6.8-.8.9-.3.2-.5 0a6.5 6.5 0 0 1-3.2-2.8c-.2-.4.2-.4.7-1.2.1-.2 0-.3 0-.4l-.7-1.7c-.2-.5-.4-.4-.5-.4h-.4a.8.8 0 0 0-.6.3 2.5 2.5 0 0 0-.8 1.9 4.4 4.4 0 0 0 .9 2.3 10 10 0 0 0 3.8 3.4c1.4.6 2 .7 2.7.6a2.3 2.3 0 0 0 1.5-1.1 1.9 1.9 0 0 0 .1-1.1c0-.1-.2-.2-.4-.3Z"/></svg><span>Dúvidas?</span></button>
+<div class="wap" id="wap" hidden><p><b>Precisa de ajuda?</b></p>
+ <div class="row" style="margin:0 0 10px"><button class="sm p" id="tourNow">Explicar este ecrã</button></div>
+ <label class="consent" style="margin:0 0 12px;font-size:14px"><input type="checkbox" id="tourOn" checked> Mostrar explicações na primeira vez em cada ecrã</label>
+ <div id="fb" style="border-top:1px solid var(--line);padding-top:10px;margin-bottom:10px">
+  <label for="fbText">A sua opinião sobre esta versão de teste</label>
+  <textarea id="fbText" style="min-height:80px" placeholder="O que achou confuso? O que mudava?"></textarea>
+  <div class="row" style="margin-top:8px"><a class="sm p" id="fbSend" href="#" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none">Enviar pelo WhatsApp</a><button class="sm" id="fbCopy">Copiar texto</button></div>
+  <p class="note" id="fbMsg"></p>
+ </div>
+ <div class="ai"><div class="chat" id="chat" aria-live="polite"><div class="a">Olá! Sou o assistente da Rodagem. Pergunte-me como funciona a venda ou a compra, os prazos, o crédito ou o registo.</div></div>
+  <form class="chatin" id="chatf"><input id="chatq" placeholder="Escreva a sua pergunta" aria-label="Pergunta"><button>Enviar</button></form>
+  <p class="note">Respostas automáticas. Casos concretos passam para uma pessoa.</p></div>
+ <p>Ou fale connosco pelo WhatsApp. Respondemos no próprio dia, de segunda a sábado.</p><p class="note">Protótipo: número a definir.</p></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const eur=n=>new Intl.NumberFormat('pt-PT',{style:'currency',currency:'EUR',maximumFractionDigits:0}).format(n);
+const r50=n=>Math.round(n/50)*50;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let car={},offers=[],timer=null,left=0,photos={},pfiles={};
+
+$('stars').innerHTML=Array.from({length:12},(_,i)=>{const a=i*Math.PI/6;return `<circle cx="${(10*Math.sin(a)).toFixed(2)}" cy="${(-10*Math.cos(a)).toFixed(2)}" r="1.6"/>`}).join('');
+$('mat').addEventListener('input',e=>{const v=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);e.target.value=v.match(/.{1,2}/g)?.join('-')||''});
+document.querySelectorAll('input[name=org]').forEach(r=>r.addEventListener('change',()=>{$('impbox').hidden=document.querySelector('input[name=org]:checked').value!=='imp'}));
+
+function step(n){
+  ['s1','s2','sd','s3','s4'].forEach((s,i)=>{$(s).hidden=i!==n-1});
+  if(typeof maybeTour==='function')setTimeout(()=>maybeTour(['s1','s2','sd','s3','s4'][n-1]),0);
+  [...$('steps').children].forEach((s,i)=>{s.className=i<n-1?'done':i===n-1?'on':''});
+  $('app').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function estimate(){
+  const base={cit:16000,fam:22000,suv:30000,pre:42000,com:20000}[car.seg];
+  const age=Math.max(0,new Date().getFullYear()-car.ano);
+  let v=base*Math.pow(.86,age);
+  const exp=Math.max(age,1)*15000;
+  v*=Math.min(1.15,Math.max(.6,1-.02*(car.km-exp)/10000));
+  v*=car.est||1;
+  if(car.imp)v*=.97;
+  v*={marca:1.04,misto:1.01,ofi:.99,nsei:.95}[car.onde]||1;
+  v*={docs:1.03,sem:.98,nao:.92}[car.dia]||1;
+  v=Math.max(500,v);
+  return {lo:r50(v*.9),hi:r50(v*1.05),mid:r50(v)};
+}
+
+function ficha(){
+  const out=[];
+  out.push(car.imp?[`Importado de ${car.pais} (${car.aimp})`,1]:['Nacional',0]);
+  if(car.imp)out.push(car.isv==='Sim'?['Legalizado em PT',0]:['Legalização em curso',1]);
+  out.push([{marca:'Revisões sempre na marca',misto:'Revisões na marca e oficinas',ofi:'Revisões em oficinas',nsei:'Local das revisões desconhecido'}[car.onde],car.onde==='nsei'?1:0]);
+  out.push([{docs:'Revisões em dia, com comprovativos',sem:'Revisões em dia, sem comprovativos',nao:'Revisões em atraso'}[car.dia],car.dia==='docs'?0:1]);
+  if(car.ult)out.push([`Última revisão: ${new Date(car.ult+'-01T12:00').toLocaleDateString('pt-PT',{month:'long',year:'numeric'})}`,0]);
+  out.push(car.cred==='sim'?['Com crédito a liquidar',1]:['Sem crédito',0]);
+  if(car.verif)out.push(['Verificação Rodagem agendada',0]);
+  return `<div class="ficha">${out.map(([t,w])=>`<span class="${w?'w':''}">${esc(t)}</span>`).join('')}</div>`;
+}
+
+$('go1').onclick=()=>{
+  const m=$('mat').value,yr=new Date().getFullYear();
+  const prev=car;
+  car={...prev,mat:m,mod:$('mod').value.trim(),seg:$('seg').value,ano:+$('ano').value,km:+$('km').value,pret:+$('pret').value||0};
+  const e=$('e1');
+  if(!/^[A-Z0-9]{2}-[A-Z0-9]{2}-[A-Z0-9]{2}$/.test(m))return e.textContent='Escreva a matrícula completa (ex.: AA-00-AA).';
+  if(!car.mod)return e.textContent='Indique a marca e o modelo.';
+  if(!(car.ano>=1995&&car.ano<=yr))return e.textContent='Ano inválido.';
+  if(!(car.km>=0))return e.textContent='Indique os quilómetros.';
+  if(car.pret<300)return e.textContent='Indique quanto quer pelo carro.';
+  e.textContent='';
+  car.e=estimate();
+  renderS2();step(2);
+};
+
+$('backD').onclick=()=>step(2);
+$('goD').onclick=()=>{
+  const yr=new Date().getFullYear(),imp=document.querySelector('input[name=org]:checked').value==='imp';
+  Object.assign(car,{est:+$('est').value,imp,pais:$('pais').value,aimp:+$('aimp').value,isv:$('isv').value,onde:$('onde').value,dia:$('dia').value,ult:$('ult').value,cred:$('cred').value,
+    vin:$('vin').value.trim().toUpperCase(),sn:$('sn').value.trim(),st:$('st').value.trim(),se:$('se').value.trim(),pmin:+$('pmin').value||0});
+  const e=$('eD');
+  if(imp&&!(car.aimp>=car.ano&&car.aimp<=yr))return e.textContent='O ano de importação tem de ser igual ou posterior ao ano do carro.';
+  if(!/^[A-HJ-NPR-Z0-9]{17}$/.test(car.vin))return e.textContent='O VIN tem 17 caracteres (sem I, O nem Q). Está no DUA.';
+  if(!car.sn||!car.st)return e.textContent='Indique o seu nome e telemóvel.';
+  if(car.pmin&&car.pmin>car.pret)return e.textContent='O mínimo não pode ser maior do que o valor que quer.';
+  if(!$('srules').checked)return e.textContent='Tem de aceitar as regras para quem vende.';
+  if(!$('ok').checked)return e.textContent='Precisamos da sua autorização para enviar os dados ao comprador que escolher.';
+  e.textContent='';
+  car.e=estimate();
+  startAuction();
+};
+
+const CAR='<path d="M6 34h52l-3-10-8-2-6-8H22l-7 8-7 3z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><circle cx="18" cy="35" r="5" fill="currentColor"/><circle cx="46" cy="35" r="5" fill="currentColor"/>';
+const FRONT='<rect x="10" y="16" width="44" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="3"/><path d="M16 16l5-9h22l5 9" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="18" cy="25" r="3" fill="currentColor"/><circle cx="46" cy="25" r="3" fill="currentColor"/><rect x="26" y="23" width="12" height="5" fill="currentColor"/>';
+const SLOTS=[
+ ['Frente',`<svg viewBox="0 0 64 42">${FRONT}</svg>`],
+ ['Traseira',`<svg viewBox="0 0 64 42">${FRONT.replace(/<circle[^>]*\/>/g,'')}<rect x="14" y="21" width="8" height="5" fill="currentColor"/><rect x="42" y="21" width="8" height="5" fill="currentColor"/></svg>`],
+ ['Lado esquerdo',`<svg viewBox="0 0 64 42">${CAR}</svg>`],
+ ['Lado direito',`<svg viewBox="0 0 64 42"><g transform="translate(64 0) scale(-1 1)">${CAR}</g></svg>`],
+ ['Interior',`<svg viewBox="0 0 64 42"><circle cx="32" cy="21" r="15" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="32" cy="21" r="4" fill="currentColor"/><path d="M17 21h11M36 21h11M32 25v11" stroke="currentColor" stroke-width="3"/></svg>`],
+ ['Painel com km',`<svg viewBox="0 0 64 42"><path d="M10 34a22 22 0 0 1 44 0" fill="none" stroke="currentColor" stroke-width="3"/><path d="M32 34l10-14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><rect x="22" y="36" width="20" height="5" fill="currentColor"/></svg>`],
+ ['Pneus',`<svg viewBox="0 0 64 42"><circle cx="32" cy="21" r="17" fill="none" stroke="currentColor" stroke-width="5"/><circle cx="32" cy="21" r="7" fill="none" stroke="currentColor" stroke-width="3"/></svg>`],
+ ['Livro de revisões',`<svg viewBox="0 0 64 42"><rect x="16" y="4" width="32" height="34" rx="3" fill="none" stroke="currentColor" stroke-width="3"/><path d="M22 13h20M22 20h20M22 27h12" stroke="currentColor" stroke-width="3"/></svg>`]
+];
+function renderS2(){
+  const e=car.e;
+  $('s2').innerHTML=`<div class="est">
+   <div>
+    <p class="note" style="margin:0">${esc(car.mod)} · ${car.ano} · ${car.km.toLocaleString('pt-PT')} km · ${esc(car.mat)}</p>
+    <h3 style="font-size:24px;margin:10px 0 6px">Estimativa de mercado</h3>
+    <div class="big">${eur(e.lo)} – ${eur(e.hi)}</div>
+    <div class="range"><b></b></div>
+    <p class="note">Valor indicativo. O preço final vem das ofertas reais da rede, e pode ficar acima.</p>
+    <p style="margin:8px 0 0">Quer <b>${eur(car.pret)}</b>.</p>
+    <ul class="check"><li>Ofertas de stands: dinheiro rápido, recolha em 48h</li><li>Ofertas de particulares: costumam pagar mais, com visita</li><li>Não paga nada, aceite ou não</li></ul>
+   </div>
+   <div>
+    <h3 style="font-size:24px;margin:0 0 4px">Fotos guiadas</h3>
+    <p class="note" style="margin:0 0 10px">Toque em cada espaço e tire a foto como no desenho. Mais fotos dão ofertas mais altas e evitam descontos na entrega.</p>
+    <div class="ph">${SLOTS.map(([s,svg],i)=>`<label class="slot" id="sl${i}">${svg}<span>${s}</span><input type="file" accept="image/*" data-i="${i}" aria-label="Foto: ${s}"></label>`).join('')}</div>
+    <p class="note" id="pcount">0 de ${SLOTS.length} fotos. Pode avançar sem fotos neste protótipo.</p>
+    <button class="btn ghost ai" id="aiph">Verificar fotos com IA</button>
+    <div class="aiout" id="aiphout" role="status"></div>
+    <label class="consent" style="margin-top:16px"><input type="checkbox" id="verif" ${car.verif?'checked':''}> <span>Quero o selo <span class="vb">Verificado Rodagem</span>: vamos ver o carro antes do leilão. Grátis, cerca de 20 minutos.</span></label>
+   </div>
+  </div>
+  <div class="desc">
+   <div><h3 style="font-size:24px;margin:0 0 8px">Descrição</h3>
+    <label for="notes">As suas notas, escritas como falaria</label>
+    <textarea id="notes">${esc(car.notes||'Pneus da frente novos em março. Risco pequeno na porta de trás do lado esquerdo. Ar condicionado a funcionar bem. Dorme sempre em garagem.')}</textarea>
+    <div class="row" style="margin-top:10px"><button class="btn ghost ai" id="aidesc">Escrever descrição com IA</button><span class="aino">A escrita com IA funciona na página publicada.</span></div>
+   </div>
+   <div><label for="desc">Descrição que os compradores vão ler</label>
+    <textarea id="desc" style="min-height:160px" placeholder="Escreva aqui, ou use a IA a partir das notas.">${esc(car.desc||'')}</textarea>
+    <p class="note" id="descnote">Reveja sempre o texto antes de publicar. A IA só usa a ficha e as suas notas.</p>
+   </div>
+  </div>
+  <div class="row"><button class="btn blue" id="go2">Continuar</button><button class="btn ghost" id="back2">Corrigir dados</button></div>`;
+  Object.keys(photos).forEach(i=>{const s=$('sl'+i);if(s){s.style.backgroundImage=`url("${photos[i]}")`;s.classList.add('ok')}});
+  if(Object.keys(photos).length)$('pcount').textContent=`${Object.keys(photos).length} de ${SLOTS.length} fotos.`;
+  $('s2').querySelectorAll('input[type=file]').forEach(inp=>inp.onchange=()=>{
+    const f=inp.files[0];if(!f)return;const i=inp.dataset.i,u=URL.createObjectURL(f);
+    photos[i]=u;pfiles[i]=f;const s=$('sl'+i);s.style.backgroundImage=`url("${u}")`;s.classList.add('ok');
+    $('pcount').textContent=`${Object.keys(photos).length} de ${SLOTS.length} fotos.`;
+  });
+  const keep=()=>{car.notes=$('notes').value;car.desc=$('desc').value.trim();car.verif=$('verif').checked};
+  $('go2').onclick=()=>{keep();step(3)};$('back2').onclick=()=>{keep();step(1)};
+  $('aidesc').onclick=aiDesc;$('aiph').onclick=aiPhotos;
+}
+
+const BUYERS=[['Stand'],['Particular','Seixal','Ricardo M.'],['Stand'],['Stand'],['Particular','Barreiro','Sofia A.'],['Stand'],['Particular','Lisboa','Nuno P.']];
+function deadline(){const d=new Date();d.setDate(d.getDate()+3);return d.toLocaleDateString('pt-PT',{weekday:'long',day:'numeric',month:'short'})+' às 18h'}
+const who=o=>o.visit?`${o.name} · ${o.z}`:'Comprador profissional';
+function startAuction(){
+  offers=[];left=24*3600;clearInterval(timer);
+  const mid=car.e.mid,order=[...BUYERS].sort(()=>Math.random()-.5).slice(0,6);
+  $('s3').innerHTML=`<div class="board">
+   <div><h3 style="font-size:24px;margin:0 0 4px">Ofertas para o ${esc(car.mod)}</h3>${ficha()}${car.desc?`<p class="note" style="margin:10px 0 0;font-size:15px">${esc(car.desc)}</p>`:''}
+    <div id="list" style="margin-top:14px"><div class="wait" id="wait">À espera das primeiras ofertas…</div></div>
+    <div class="none"><b>Nenhuma oferta o convence?</b>
+     <div class="row"><button class="btn ghost" id="again7">Voltar a leilão daqui a 7 dias</button><button class="btn ghost" id="talk">Falar connosco sobre o preço</button></div>
+     <div class="msg" id="nmsg" role="status"></div></div>
+   </div>
+   <aside class="side"><div class="note">Termina em</div><div class="timer" id="clock">24:00:00</div>
+    <p style="margin:12px 0 4px">Preço mínimo garantido</p><div class="floor big" id="floor" style="font-size:36px">—</div>
+    <p class="note">A melhor proposta profissional. Se nenhum particular pagar mais, é o valor que tem garantido.</p>
+    <p style="margin:10px 0 0">Pede <b>${eur(car.pret)}</b>${car.pmin?`<br>O seu mínimo: <b>${eur(car.pmin)}</b> <span class="note">(os compradores não veem)</span>`:''}</p>
+    <p class="note">Quando o leilão terminar, tem 48 horas para decidir. As ofertas mantêm-se válidas até lá.</p>
+    <p class="note">Estimativa: ${eur(car.e.lo)} – ${eur(car.e.hi)}</p></aside>
+  </div>`;
+  $('again7').onclick=()=>{$('nmsg').textContent='Combinado. O carro volta a leilão daqui a 7 dias e avisamos por SMS. Não paga nada por isso.'};
+  $('talk').onclick=()=>{$('nmsg').textContent='Vamos ligar-lhe para ver se faz sentido ajustar o preço mínimo ou melhorar as fotos.'};
+  step(4);
+  let k=0;
+  timer=setInterval(()=>{
+    left=Math.max(0,left-1800-Math.floor(Math.random()*900));
+    $('clock').textContent=fmt(left);
+    if(k<order.length&&Math.random()<.6){
+      const [t,z,name]=order[k++],p=t==='Particular',f=p?.98+Math.random()*.1:.86+Math.random()*.11;
+      offers.push({t,z,name,v:r50(mid*f),visit:p,until:deadline()});renderOffers();
+    }
+    if(left===0||(k>=order.length&&left<6*3600)){clearInterval(timer);$('clock').textContent='Terminado'}
+  },900);
+}
+function fmt(s){return [Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(n=>String(n).padStart(2,'0')).join(':')}
+function renderOffers(){
+  const w=$('wait');if(w)w.remove();
+  const sorted=[...offers].sort((a,b)=>b.v-a.v),best=sorted[0].v,st=offers.filter(o=>!o.visit).map(o=>o.v);
+  $('floor').textContent=st.length?eur(Math.max(...st)):'—';
+  $('list').innerHTML=sorted.map(o=>{const d=o.v-car.e.mid;return `<div class="offer${o.v===best?' best':''}">
+    <span class="tag">${o.v===best?'Melhor oferta':'Proposta'}</span>
+    <div><div class="v">${eur(o.v)}</div><small>${o.visit?`${esc(o.name)} · ${esc(o.z)} · quer ver o carro antes`:'Paga na recolha, por transferência imediata'}${car.pmin&&o.v>=car.pmin?` · <span class="up">acima do seu mínimo</span>`:''}${o.v>=car.pret?` · <span class="up">igual ou acima do que pede</span>`:''}</small><small>Válida até ${o.until}</small></div>
+    <button data-i="${offers.indexOf(o)}">Aceitar</button></div>`}).join('');
+  $('list').querySelectorAll('button').forEach(b=>b.onclick=()=>accept(offers[b.dataset.i]));
+}
+
+function accept(o){
+  clearInterval(timer);
+  const cred=car.cred==='sim';
+  const steps=o.visit?[
+    ['Visita marcada','O comprador paga um sinal diretamente a si para reservar a visita. Se não aparecer, o sinal fica consigo.'],
+    ['Test drive e confirmação','Combinamos dia e local. O comprador confirma o negócio depois de ver o carro e o historial, e só nessa altura paga a comissão à Rodagem.'],
+    ['Pagamento e entrega',cred?'No mesmo momento: o comprador liquida o crédito à financeira, transfere-lhe o restante por transferência imediata e recebe o carro.':'No mesmo momento: o comprador faz a transferência imediata à sua frente, confirma que o dinheiro entrou na sua conta, e entrega as chaves.'],
+    ['Entrega e registo','Entrega o carro, o DUA e o livro de revisões, e assinam o pedido de registo.']
+  ]:[
+    ['Confirmação do stand','O stand confirma a compra pelo valor aceite, nas próximas horas.'],
+    ['Pagamento e recolha',cred?'Na recolha: o stand liquida o crédito à financeira, transfere-lhe o restante por transferência imediata e leva o carro.':'Na recolha: o stand faz a transferência imediata, confirma que o dinheiro entrou na sua conta, e só então leva o carro.'],
+    ['Recolha em 48h','O stand vai buscar o carro à morada que indicar.'],
+    ['Registo','Assinam o pedido de registo de propriedade. O carro deixa de estar em seu nome.']
+  ];
+  $('s4').innerHTML=`<div class="done">
+   <div><h3 style="font-size:30px;margin:0 0 6px">Negócio aceite por ${eur(o.v)}</h3>
+    <p class="note" style="margin:0 0 14px">Acompanhe cada passo. Avisamos por SMS e email sempre que avança.</p>
+    <ol class="trk" id="trk"></ol>
+    <div class="row" style="margin-top:0"><button class="btn ghost" id="nextst">Simular o passo seguinte</button></div>
+    <h3 style="font-size:24px;margin:22px 0 0">Papelada</h3>
+    <p class="note" style="margin:4px 0 0">Tratamos dos documentos por si. Só tem de assinar.</p>
+    <ul class="docs">
+     <li><div><b>Contrato de compra e venda</b><small>Preenchido com os dados do carro, do comprador e do valor.</small></div><button class="sm p" id="vcont">Ver contrato</button></li>
+     <li><div><b>Pedido de registo de propriedade</b><small>Assinado pelos dois no dia da entrega; o comprador submete-o.</small></div><span class="st por">Na entrega</span></li>
+     ${cred?`<li><div><b>Declaração de distrate da financeira</b><small>Pedimos à financeira o valor em dívida e a declaração de liquidação.</small></div><span class="st por">Em pedido</span></li>`:''}
+     <li><div><b>Comprovativo para cancelar o seguro</b><small>Enviado assim que o registo estiver feito.</small></div><span class="st re">Depois do registo</span></li>
+     <li><div><b>Declaração de pagamento recebido</b><small>Assinada por si no momento em que o dinheiro entra na conta. Fica uma cópia para cada um.</small></div><span class="st re">Na entrega</span></li>
+     <li><div><b>Entregar ao comprador</b><small>DUA, livro de revisões, todas as chaves e o manual.</small></div><span class="st re">Na entrega</span></li>
+    </ul>
+    <div class="contract" id="cont" hidden><pre id="ctext"></pre>
+     <div class="row"><button class="sm p" id="ccopy">Copiar texto</button><span class="note" id="cmsg"></span></div>
+     <p class="note">Minuta de exemplo. Deve ser revista por um advogado antes de ser usada.</p></div>
+    <div class="sent"><b>${o.visit?'Enviado ao comprador no dia da visita, marcada por nós':'Enviado ao comprador por email e WhatsApp, depois de pagar a comissão'}</b>
+     <p class="note" style="margin:4px 0 0">Os outros compradores só recebem o aviso de que o carro foi vendido.</p>
+     <div class="wamsg"><b>Rodagem: a sua oferta foi aceite</b>${esc(car.mod)} (${car.ano}) por ${eur(o.v)}<br>Matrícula: ${esc(car.mat)}<br>VIN: ${esc(car.vin)}<br>Vendedor: ${esc(car.sn)} · ${esc(car.st)}<br>Zona: código postal ${esc($('cp').value)}<br>Pode confirmar o registo e eventuais ónus antes de pagar.</div>
+    </div></div>
+   <div class="sum"><h3 style="font-size:24px">Resumo</h3><dl>
+    <dt>Carro</dt><dd>${esc(car.mod)}</dd><dt>Matrícula</dt><dd>${esc(car.mat)}</dd>
+    <dt>Origem</dt><dd>${car.imp?esc('Importado de '+car.pais):'Nacional'}</dd>
+    <dt>Comprador</dt><dd>${esc(who(o))}</dd><dt>Valor</dt><dd>${eur(o.v)}</dd>
+    <dt>Custo para si</dt><dd style="color:var(--ok)">0 €</dd></dl>
+    <div class="row"><button class="btn ghost" id="again">Vender outro carro</button></div></div>
+  </div>`;
+  const tmpD={d:'hoje',car:`${car.mod} · ${car.ano}`,v:o.v,comp:who(o),st:'por pagar',ft:'',fecho:o.visit?1:0};DEALS.push(tmpD);
+  saveDoc(UID,d=>({...d,negocios:[...(d.negocios||[]),{d:shortD(new Date()),car:tmpD.car,v:o.v,comp:tmpD.comp,st:'por pagar',ft:'',fecho:tmpD.fecho}]})).then(ok=>{if(ok){const i=DEALS.indexOf(tmpD);if(i>=0)DEALS.splice(i,1)}});
+  const ST=[['Oferta aceite','Avisámos o comprador.'],
+    ...(o.visit?[]:[['Comissão paga pelo stand','A partir daqui o stand recebe os seus dados e os do carro.']]),
+    ...steps,
+    ['Concluído','O carro já não está em seu nome. Obrigado por vender connosco.']];
+  let cur=1;
+  const drawTrk=()=>{$('trk').innerHTML=ST.map((s,i)=>`<li class="${i<cur?'d':i===cur?'c':''}"><b>${s[0]}</b>${s[1]}</li>`).join('');$('nextst').hidden=cur>=ST.length-1};
+  drawTrk();$('nextst').onclick=()=>{if(cur<ST.length-1){cur++;drawTrk()}};
+  const today=new Date().toLocaleDateString('pt-PT',{day:'numeric',month:'long',year:'numeric'});
+  $('ctext').textContent=`CONTRATO DE COMPRA E VENDA DE VEÍCULO AUTOMÓVEL
+
+Vendedor: ${car.sn}, NIF ____________, residente em ____________.
+Comprador: ${o.visit?o.name:'____________ (comprador profissional)'}, NIF ____________, com sede ou residência em ____________.
+
+1. O vendedor vende ao comprador o veículo ${car.mod}, do ano ${car.ano}, matrícula ${car.mat}, n.º de quadro (VIN) ${car.vin}, com ${car.km.toLocaleString('pt-PT')} km.
+2. O preço é de ${eur(o.v)}, pago por transferência bancária imediata no ato da entrega do veículo. Com a assinatura deste contrato, o vendedor declara ter recebido a totalidade do preço e dá a respetiva quitação.${cred?' Parte do preço é usada para liquidar o crédito associado ao veículo, diretamente à entidade financeira.':''}
+3. O vendedor declara que o veículo ${cred?'tem apenas o ónus do crédito referido no ponto 2, a liquidar antes do registo, e':''} não tem outros ónus ou encargos, e que os dados da ficha e das fotografias correspondem ao estado atual do veículo.
+4. O veículo é vendido no estado em que se encontra, conhecido e aceite pelo comprador.
+5. Na entrega, vendedor e comprador assinam o pedido de registo de propriedade. O vendedor entrega o DUA, o livro de revisões e todas as chaves.
+
+Local: ____________   Data: ${today}
+
+O vendedor: ____________________     O comprador: ____________________`;
+  $('vcont').onclick=()=>{const c=$('cont');c.hidden=!c.hidden;$('vcont').textContent=c.hidden?'Ver contrato':'Fechar contrato'};
+  $('ccopy').onclick=async()=>{try{await navigator.clipboard.writeText($('ctext').textContent);$('cmsg').textContent='Texto copiado.'}catch(e){$('cmsg').textContent='Não foi possível copiar. Selecione o texto e copie à mão.'}};
+  $('again').onclick=()=>{car={};photos={};pfiles={};
+    ['mat','mod','ano','km','pret','vin','pmin','ult'].forEach(id=>{$(id).value=''});
+    ['seg','est','onde','dia','cred'].forEach(id=>{$(id).selectedIndex=$(id).querySelector('option[selected]')?[...$(id).options].findIndex(o=>o.defaultSelected):0});
+    document.querySelector('input[name=org][value=nac]').checked=true;$('impbox').hidden=true;
+    step(1)};
+  step(5);
+}
+
+const FEES=[[3000,150],[5000,250],[10000,400],[15000,500],[25000,750],[50000,1000],[100000,1500],[200000,2000],[Infinity,2500]];
+function calc(){
+  const p=Math.max(0,+$('cpx').value||0),i=FEES.findIndex(f=>p<=f[0]),v=Math.min(FEES[i][1],Math.round(p*.08));
+  $('cfee').textContent=p?`Comissão: ${eur(v)}`:'';
+  document.querySelectorAll('.fee tbody tr').forEach((r,j)=>r.classList.toggle('hit',p>0&&j===i));
+}
+$('cpx').addEventListener('input',calc);calc();
+function isPartAcct(){try{return !!acct&&/particular/i.test(acct.perfil)}catch(e){return false}}
+const feeOf=p=>{const i=FEES.findIndex(f=>p<=f[0]);return Math.min(FEES[i][1],Math.round(p*.08))};
+
+const BCARS=[
+ {verif:1,mod:'Peugeot 308 SW 1.5 BlueHDi',ano:2019,km:98000,comb:'Gasóleo',org:'Nacional',rev:'Sempre na marca, em dia, com livro',cred:'Sem crédito',zona:'Seixal',pret:11500,top:11200,left:'18 h 20 min',mine:0},
+ {mod:'Volkswagen Golf 1.0 TSI',ano:2020,km:64000,comb:'Gasolina',org:'Importado da Alemanha (2022)',rev:'Na marca e oficinas, em dia, com faturas',cred:'Com crédito a liquidar',zona:'Almada',pret:15900,top:15400,left:'6 h 05 min',mine:0},
+ {mod:'Renault Captur 1.5 dCi',ano:2017,km:141000,comb:'Gasóleo',org:'Nacional',rev:'Em oficinas, em dia, sem comprovativos',cred:'Sem crédito',zona:'Barreiro',pret:9800,top:9100,left:'22 h 40 min',mine:0}
+];
+let bsel=0;
+function renderBuy(){
+  $('blist').innerHTML=BCARS.map((c,i)=>`<button class="bcar" aria-pressed="${i===bsel}" data-i="${i}"><b>${esc(c.mod)}</b>${c.verif?'<span class="vb" style="display:flex;width:max-content;margin:6px 0">Verificado Rodagem</span>':''}<small>${c.ano} · ${c.km.toLocaleString('pt-PT')} km · ${esc(c.zona)} · termina em ${c.left}</small>${c.mine?`<small style="display:block;font-weight:700;color:${c.mine>c.top?'var(--ok)':'var(--warn)'}">A sua oferta: ${eur(c.mine)}</small>`:''}</button>`).join('');
+  $('blist').querySelectorAll('.bcar').forEach(b=>b.onclick=()=>{bsel=+b.dataset.i;renderBuy()});
+  const c=BCARS[bsel];
+  $('bdet').innerHTML=`<h3 style="font-size:26px">${esc(c.mod)}</h3>${c.verif?'<p style="margin:6px 0 0"><span class="vb">Verificado Rodagem</span> <span class="note">Visto por nós: ficha e fotos confirmadas.</span></p>':''}
+   <div class="ai" style="margin-top:10px"><button class="sm" id="bsum">Resumo com IA</button><div class="aiout" id="bsumout">${c.sum?esc(c.sum):''}</div></div>
+   <div class="pics">${SLOTS.slice(0,4).map(s=>`<div aria-hidden="true">${s[1]}</div>`).join('')}</div>
+   <dl class="spec"><dt>Ano</dt><dd>${c.ano}</dd><dt>Quilómetros</dt><dd>${c.km.toLocaleString('pt-PT')} km</dd><dt>Combustível</dt><dd>${c.comb}</dd>
+    <dt>Origem</dt><dd>${esc(c.org)}</dd><dt>Revisões</dt><dd>${esc(c.rev)}</dd><dt>Crédito</dt><dd>${esc(c.cred)}</dd>
+    <dt>Zona</dt><dd>${esc(c.zona)}</dd><dt>O dono pretende</dt><dd>${eur(c.pret)}</dd><dt>Termina em</dt><dd>${c.left}</dd></dl>
+   <p class="note">A matrícula e os contactos do vendedor não são mostrados. São partilhados se a sua oferta for aceite.</p>
+   <div class="bid"><label for="bv">A sua oferta selada</label>
+    <div class="bidrow"><input id="bv" type="number" min="500" step="50" value="${c.mine||r50(c.pret*.95)}" inputmode="numeric"><button class="btn blue" id="bgo">${c.mine?'Subir oferta':'Enviar oferta'}</button></div>
+    <div class="note" id="bfee"></div>
+    <div class="pos ${c.mine?(c.mine>c.top?'first':'out'):''}" id="bpos" role="status">${c.mine?(c.mine>c.top?'Está em 1.º lugar.':'Há uma oferta mais alta. Pode subir até ao fim do leilão.'):'Ainda não fez oferta neste carro.'}</div></div>`;
+  $('bex').innerHTML=isPartAcct()
+   ?`<b>Quando a sua oferta é aceite</b><p class="note" style="margin:4px 0 0">Marcamos a visita consigo. Exemplo:</p>
+     <div class="wamsg"><b>1. Rodagem: a sua oferta foi aceite</b>Peugeot 308 SW 1.5 BlueHDi (2019) por 11.600 €<br>Visita: sábado às 10h, no Seixal. Leve a carta de condução para o test drive.<br>Não paga nada até decidir comprar.</div>
+     <div class="wamsg"><b>2. No dia da visita</b>Matrícula: 74-XS-19 · VIN: VF3LRYHZJKS123456<br>Vendedor: João Ferreira<br>Se decidir comprar: comissão Rodagem de 500 € (escalão 10.001 € a 15.000 €), paga no fecho, com fatura.</div>
+     <p class="note">Mensagem de exemplo, com dados fictícios.</p>`
+   :`<b>Quando a sua oferta é aceite</b><p class="note" style="margin:4px 0 0">Recebe de imediato, por email e WhatsApp, os dados para avançar. Exemplo:</p>
+     <div class="wamsg"><b>1. Rodagem: a sua oferta foi aceite</b>Peugeot 308 SW 1.5 BlueHDi (2019) por 11.600 €<br>Comissão Rodagem: 500 € (escalão 10.001 € a 15.000 €)<br>Pague por MB WAY ou referência Multibanco até amanhã às 18h. Assim que o pagamento entrar, enviamos os dados do carro e do vendedor.</div>
+     <div class="wamsg"><b>2. Rodagem: pagamento recebido, obrigado</b>Fatura n.º FT 2026/014 em anexo.<br>Matrícula: 74-XS-19<br>VIN: VF3LRYHZJKS123456<br>Vendedor: João Ferreira · 910 000 001<br>Zona: Seixal<br>Confirme o registo e eventuais ónus antes de pagar o carro. Tem 48 horas para concluir.</div>
+     <p class="note">Mensagem de exemplo, com dados fictícios.</p>`;
+  $('bsum').onclick=async()=>{
+    if(!AI)return;const out=$('bsumout');out.textContent='A resumir…';
+    try{const r=await AI(`Resume em português de Portugal, em no máximo 3 frases curtas, os pontos que um comprador de carros usados deve saber antes de licitar. Começa pelos pontos fortes e termina com os pontos de atenção. Usa só estes dados, sem inventar:\n${JSON.stringify({modelo:c.mod,ano:c.ano,km:c.km,combustivel:c.comb,origem:c.org,revisoes:c.rev,credito:c.cred,verificado:!!c.verif})}`,{modelTier:'quick',onText:({text})=>{out.textContent=text}});c.sum=r.text;out.textContent=r.text}
+    catch(e){out.textContent=e&&e.code==='rate_limited'?'Muitos pedidos seguidos. Tente daqui a pouco.':'Não foi possível gerar o resumo.'}
+  };
+  const upd=()=>{const v=+$('bv').value||0;$('bfee').textContent=v?(isPartAcct()?`Comissão Rodagem se comprar: ${eur(feeOf(v))}. Só paga no fecho, depois de ver o carro.`:`Comissão Rodagem se a oferta for aceite: ${eur(feeOf(v))}. Paga nesse momento, por MB WAY ou Multibanco.`):''};
+  $('bv').addEventListener('input',upd);upd();
+  $('bgo').onclick=()=>{
+    const v=r50(+$('bv').value||0);
+    if(v<500){$('bpos').className='pos out';$('bpos').textContent='Indique um valor válido.';return}
+    if(c.mine&&v<=c.mine){$('bpos').className='pos out';$('bpos').textContent='Para subir, o valor tem de ser maior do que a sua oferta atual.';return}
+    c.mine=v;renderBuy();
+  };
+}
+renderBuy();
+// registo e perfis
+const nifOk=n=>{if(!/^\d{9}$/.test(n))return false;const d=[...n].map(Number);let s=0;for(let i=0;i<8;i++)s+=d[i]*(9-i);let c=11-s%11;if(c>=10)c=0;return c===d[8]};
+const mailOk=m=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m);
+let acct=null;
+function show(view){
+  const R=['r0','rv','rc','rok','ra'];
+  R.forEach(id=>$(id).hidden=id!==view);
+  $('reg').hidden=!R.includes(view);
+  $('sell').hidden=view!=='sell';$('buy').hidden=view!=='buy';$('adm').hidden=view!=='adm';
+  $('acct').hidden=!acct||!['sell','buy','adm'].includes(view);
+  if(view==='adm'){renderAdm();loadReal().then(renderAdm)}
+  if(view==='buy')renderBuy();
+  if(view!=='sell'&&view!=='adm')setTimeout(()=>maybeTour(view==='buy'?'buy':view),0);
+  if(acct)$('acctTxt').textContent=`${acct.nome} · ${acct.perfil}`;
+  if(view==='sell')step(1);else $('app').scrollIntoView({behavior:'smooth',block:'start'});
+}
+document.querySelectorAll('.pk').forEach(b=>b.onclick=()=>show(b.dataset.p==='v'?'rv':'rc'));
+document.querySelectorAll('.back').forEach(b=>b.onclick=()=>show('r0'));
+$('login').onclick=()=>{$('demo').hidden=false};
+$('dv').onclick=()=>{acct={nome:$('sn').value,perfil:'Vendedor'};show('sell')};
+$('dc').onclick=()=>{acct={nome:'Auto Exemplo, Lda.',perfil:'Comprador (stand)'};chips();show('buy')};
+$('logout').onclick=()=>{clearInterval(timer);acct=null;$('demo').hidden=true;show('r0')};
+$('joinbtn').onclick=()=>{acct=null;show('rc')};
+document.querySelectorAll('input[name=ct]').forEach(r=>r.addEventListener('change',()=>{const p=document.querySelector('input[name=ct]:checked').value==='part';$('cnomel').textContent=p?'O seu nome':'Nome do stand';if(['Auto Exemplo','Sofia Almeida',''].includes($('cnome').value))$('cnome').value=p?'Sofia Almeida':'Auto Exemplo';$('cnome').autocomplete=p?'name':'organization'}));
+
+$('rvgo').onclick=()=>{
+  const e=$('ev');
+  if(!$('sn').value.trim())return e.textContent='Indique o seu nome.';
+  if($('st').value.replace(/\D/g,'').length!==9)return e.textContent='O telemóvel tem 9 dígitos.';
+  if(!mailOk($('se').value.trim()))return e.textContent='Email inválido.';
+  if($('sp').value.length<8)return e.textContent='A palavra-passe precisa de 8 caracteres ou mais.';
+  if(!$('svt').checked)return e.textContent='Tem de aceitar os termos para continuar.';
+  if(!$('svm').checked)return e.textContent='Para receber as ofertas, precisamos da sua autorização para lhe enviar mensagens.';
+  e.textContent='';acct={nome:$('sn').value.trim(),perfil:'Vendedor'};
+  saveDoc(UID,d=>({...d,vendedor:{nome:$('sn').value.trim(),tel:$('st').value.trim(),email:$('se').value.trim(),criado:Date.now()}}));
+  show('sell');
+};
+
+const checked=id=>[...$(id).querySelectorAll('input:checked')].map(i=>i.value);
+function chips(){
+  const t=checked('ftipo'),c=checked('fcomb'),p=+$('fpmax').value,k=+$('fkm').value;
+  const list=[t.join(', ')||'Todos os tipos',c.join(' e ')||'Qualquer combustível',p?`Até ${eur(p)}`:'',k?`Até ${k.toLocaleString('pt-PT')} km`:'',$('fzona').value].filter(Boolean);
+  $('bchips').innerHTML=list.map(x=>`<span>${esc(x)}</span>`).join('');
+}
+$('rcgo').onclick=()=>{
+  const e=$('ec'),p=document.querySelector('input[name=ct]:checked').value==='part';
+  const nome=$('cnome').value.trim();
+  if(!nome)return e.textContent=p?'Indique o seu nome.':'Indique o nome do stand.';
+  if($('ctel').value.replace(/\D/g,'').length!==9)return e.textContent='O telemóvel tem 9 dígitos.';
+  if(!mailOk($('cmail').value.trim()))return e.textContent='Email inválido.';
+  if($('cpw').value.length<8)return e.textContent='A palavra-passe precisa de 8 caracteres ou mais.';
+  if(!checked('ftipo').length||!checked('fcomb').length)return e.textContent='Escolha pelo menos um tipo de carro e um combustível.';
+  if(!$('crules').checked)return e.textContent='Tem de aceitar as regras da rede.';
+  if(!$('cmsg2').checked)return e.textContent='Para receber os carros, precisamos da sua autorização para lhe enviar alertas.';
+  e.textContent='';
+  acct={nome,perfil:p?'Comprador (particular)':'Comprador (stand)'};chips();
+  const tmpP={nome,tipo:p?'Particular':'Stand',tel:$('ctel').value.trim(),filtros:`${checked('ftipo').join(', ')} · até ${eur(+$('fpmax').value||0)} · ${$('fzona').value}`,data:'agora'};PEND.unshift(tmpP);
+  $('rokTxt').textContent=p
+    ?`Obrigado, ${nome}. Avisamos por WhatsApp assim que a conta estiver aprovada, normalmente no próprio dia. A partir daí recebe os carros que encaixam nos seus filtros.`
+    :`Obrigado. Avisamos por WhatsApp assim que a conta de ${nome} estiver aprovada, normalmente no próprio dia. A partir daí recebe os carros que encaixam nos seus filtros.`;
+  $('rokSave').textContent='';
+  saveDoc(UID,d=>({...d,comprador:{tipo:p?'Particular':'Stand',nome,tel:$('ctel').value.trim(),email:$('cmail').value.trim(),filtros:`${checked('ftipo').join(', ')} · ${checked('fcomb').join(' e ')} · até ${eur(+$('fpmax').value||0)} · ${$('fzona').value}`,estado:'pendente',criado:Date.now()}})).then(ok=>{if(ok){const k=PEND.indexOf(tmpP);if(k>=0)PEND.splice(k,1)}$('rokSave').textContent=ok?'O seu pedido ficou registado.':'Nesta vista o pedido não ficou guardado. Abra a página publicada com a sessão do Claude iniciada.'});
+  show('rok');
+};
+$('rokgo').onclick=()=>show('buy');
+
+// IA
+let AI=null;
+(window.claude&&window.claude.use?window.claude.use('sample'):Promise.resolve(null)).then(s=>{AI=s;document.body.classList.toggle('hasai',!!s)}).catch(()=>{});
+const aiErr=e=>e&&e.code==='rate_limited'?'Muitos pedidos seguidos. Tente daqui a pouco.':e&&e.code==='not_granted'?'A IA não está autorizada nesta página.':'Não foi possível usar a IA agora.';
+async function aiDesc(){
+  if(!AI)return;
+  const notes=$('notes').value.trim(),d=$('desc'),b=$('aidesc');
+  const dados={modelo:car.mod,ano:car.ano,km:car.km,estado:$('est').selectedOptions[0].text,origem:document.querySelector('input[name=org]:checked').value==='imp'?`importado de ${$('pais').value} em ${$('aimp').value}`:'nacional',revisoes:$('onde').selectedOptions[0].text+'; '+$('dia').selectedOptions[0].text,ultima_revisao:$('ult').value,credito:$('cred').value==='sim'?'tem crédito a liquidar':'sem crédito'};
+  b.disabled=true;b.textContent='A escrever…';
+  try{
+    const r=await AI(`Escreve em português de Portugal a descrição de um carro usado que vai ser mostrada a stands e compradores particulares.
+Regras: usa só os dados e as notas abaixo e não inventes nada; menciona os defeitos com honestidade; tom claro e direto, sem exageros nem pontos de exclamação; entre 60 e 110 palavras; um só parágrafo, sem título nem listas; não incluas matrícula, VIN, nomes nem contactos.
+
+Dados: ${JSON.stringify(dados)}
+Notas do vendedor: ${notes||'(sem notas)'}`,{modelTier:'quick',onText:({text})=>{d.value=text}});
+    d.value=r.text.trim();$('descnote').textContent='Texto escrito pela IA. Reveja e corrija o que for preciso antes de publicar.';
+  }catch(e){$('descnote').textContent=aiErr(e)}
+  b.disabled=false;b.textContent='Escrever de novo com IA';
+}
+async function aiPhotos(){
+  const out=$('aiphout');
+  if(!AI)return;
+  const idx=Object.keys(pfiles).map(Number).sort((a,b)=>a-b);
+  if(!idx.length){out.textContent='Carregue primeiro algumas fotos.';return}
+  let lim={};try{lim=await AI.limits()}catch(e){}
+  if(!lim.images){out.textContent='A verificação de fotos não está disponível nesta página.';return}
+  out.textContent='A ver as fotos…';
+  try{
+    const v=await AI.json(`São ${idx.length} fotos de um carro posto à venda (${car.mod}, ${car.km} km declarados). Pela ordem, a foto pedida era: ${idx.map(i=>SLOTS[i][0]).join(', ')}.
+Para cada foto diz se mostra o que foi pedido e se tem qualidade suficiente, e indica danos visíveis. Se houver foto do painel, lê os quilómetros.
+Responde só em JSON: {"fotos":[{"pedida":"...","ok":true,"nota":"..."}],"km_lidos":null,"resumo":"..."}. Escreve as notas e o resumo em português de Portugal, curtos.`,{images:idx.map(i=>pfiles[i]),modelTier:'default'});
+    const f=(v&&v.fotos)||[];
+    const km=v&&typeof v.km_lidos==='number'?v.km_lidos:null;
+    const kmTxt=km===null?'':(Math.abs(km-car.km)<=2000?`Km lidos no painel: ${km.toLocaleString('pt-PT')}, de acordo com o declarado.`:`Km lidos no painel: ${km.toLocaleString('pt-PT')}, diferente dos ${car.km.toLocaleString('pt-PT')} declarados. Confirme.`);
+    out.innerHTML=`<b>${esc(v&&v.resumo||'Verificação feita.')}</b>${kmTxt?`<p class="${km!==null&&Math.abs(km-car.km)>2000?'bad':''}" style="margin:6px 0 0">${esc(kmTxt)}</p>`:''}<ul>${f.map(x=>`<li class="${x.ok?'':'bad'}">${esc(x.pedida||'')}: ${esc(x.nota||'')}</li>`).join('')}</ul>`;
+  }catch(e){out.textContent=aiErr(e)}
+}
+const chatH=[];
+$('chatf').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const q=$('chatq').value.trim();if(!q||!AI)return;$('chatq').value='';
+  const box=$('chat'),u=document.createElement('div');u.className='u';u.textContent=q;box.appendChild(u);
+  const a=document.createElement('div');a.className='a';a.textContent='…';box.appendChild(a);box.scrollTop=box.scrollHeight;
+  const faq=[...document.querySelectorAll('#faq details')].map(d=>d.querySelector('summary').textContent+' '+d.querySelector('p').textContent).join('\n');
+  const terms=[...document.querySelectorAll('.terms li')].map(l=>l.textContent).join('\n');
+  const ctx=`És o assistente da Rodagem, um serviço que vende carros de particulares a uma rede de stands e compradores validados. Responde em português de Portugal, em 1 a 3 frases, com simpatia e sem inventar. Usa só esta informação:\n${faq}\n${terms}\nSe a pergunta for sobre um caso concreto, um preço, uma exceção ou algo que não está aqui, diz que vais passar a pergunta ao Tiago, que responde no próprio dia.`;
+  const msgs=[{role:'user',content:ctx+'\n\nPergunta: '+chatH.concat([q]).slice(-1)[0]}];
+  if(chatH.length){msgs.length=0;msgs.push({role:'user',content:ctx+'\n\nPergunta: '+chatH[0].q});chatH.forEach((m,i)=>{msgs.push({role:'assistant',content:m.a});msgs.push({role:'user',content:i<chatH.length-1?chatH[i+1].q:q})})}
+  try{const r=await AI(msgs,{modelTier:'quick',cache:false,onText:({text})=>{a.textContent=text;box.scrollTop=box.scrollHeight}});a.textContent=r.text;chatH.push({q,a:r.text})}
+  catch(err){a.textContent=aiErr(err)}
+});
+
+// dados guardados (db)
+function shortD(d){return d.getDate()+' '+['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'][d.getMonth()]}
+let DB=null,UID=null,RALL=[],realMsg='';
+const fmtD=t=>{if(!t)return '';const d=new Date(t);return `${shortD(d)}, ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
+(window.claude&&window.claude.use?Promise.all([window.claude.use('db'),window.claude.use('user')]):Promise.resolve([null,null])).then(async([d,u])=>{
+  DB=d;if(d&&u){try{UID=await u.id()}catch(e){}}
+  if(!$('adm').hidden){await loadReal();renderAdm()}
+}).catch(()=>{});
+async function saveDoc(id,fn){
+  if(!DB||!id)return false;
+  try{const ref=DB.doc('registos/'+id);const s=await ref.get();const prev=s.exists?JSON.parse(JSON.stringify(s.data())):{};await ref.set(fn(prev));return true}
+  catch(e){return false}
+}
+async function loadReal(){
+  for(let i=PEND.length-1;i>=0;i--)if(PEND[i].real)PEND.splice(i,1);
+  for(let i=DEALS.length-1;i>=0;i--)if(DEALS[i].real)DEALS.splice(i,1);
+  RALL=[];
+  if(!DB)return;
+  let done=false;const t=setTimeout(()=>{if(!done){realMsg='Os registos estão a demorar a carregar. Tente abrir esta secção outra vez.';renderAdm()}},10000);
+  try{
+    const q=await DB.collection('registos').get();done=true;clearTimeout(t);realMsg='';
+    q.docs.forEach(s=>{
+      const id=s.id||(s.ref&&s.ref.id),d=s.data()||{};
+      if(d.vendedor)RALL.push({...d.vendedor,perfil:'Vendedor',estado:'ativo'});
+      if(d.comprador){const c=d.comprador;RALL.push({...c,perfil:'Comprador ('+(c.tipo||'')+')'});
+        if(c.estado==='pendente')PEND.unshift({nome:c.nome,tipo:c.tipo,tel:c.tel,filtros:c.filtros,data:fmtD(c.criado),real:1,uid:id})}
+      (d.negocios||[]).forEach((n,k)=>DEALS.push({...n,real:1,uid:id,k}));
+    });
+  }catch(e){done=true;clearTimeout(t);realMsg='Não foi possível ler os registos guardados.'}
+}
+
+// administração
+const PEND=[
+ {nome:'Auto Sul Motors',tipo:'Stand',tel:'910 000 003',filtros:'Citadino, SUV · até 15.000 € · Margem Sul',data:'hoje 14:10'},
+ {nome:'Carla Mendes',tipo:'Particular',tel:'910 000 004',filtros:'Familiar · até 12.000 € · Grande Lisboa',data:'hoje 11:32'}
+];
+const CKS=[['cert','Certidão de registo pedida'],['dono','Dono na certidão = vendedor'],['onus','Sem ónus nem penhoras'],['id','Identidade confirmada']];
+const REVIEW=[
+ {car:'Seat Ibiza 1.0 TSI · 2019 · 71.000 km',vend:'Paulo Reis',fotos:8,nota:'Ficha completa, sem pontos de atenção',ck:{cert:1,dono:1,onus:1,id:0}},
+ {car:'BMW 320d · 2016 · 188.000 km',vend:'Helena Sousa',fotos:5,nota:'Faltam fotos dos pneus e do livro de revisões',ck:{cert:1,dono:0,onus:0,id:0}}
+];
+const AUC=[
+ {car:'Peugeot 308 SW 1.5 BlueHDi',ofertas:5,best:11600,left:'18 h 20 min'},
+ {car:'Volkswagen Golf 1.0 TSI',ofertas:3,best:15400,left:'6 h 05 min'},
+ {car:'Renault Captur 1.5 dCi',ofertas:2,best:9100,left:'22 h 40 min'}
+];
+const DEALS=[
+ {d:'2 dez',car:'Opel Corsa 1.2 · 2017',v:6900,comp:'Auto Exemplo, Lda.',st:'paga',ft:'FT 2026/011'},
+ {d:'4 dez',car:'Toyota Yaris Híbrido · 2019',v:13800,comp:'Sofia Almeida · Barreiro',st:'paga',ft:'FT 2026/012'},
+ {d:'6 dez',car:'Fiat 500 1.2 · 2015',v:4200,comp:'Auto Sul Motors',st:'reembolsada',ft:'NC 2026/001'},
+ {d:'8 dez',car:'Nissan Qashqai 1.5 dCi · 2018',v:14900,comp:'Ricardo Matos · Seixal',st:'paga',ft:'FT 2026/013'},
+ {d:'9 dez',car:'Peugeot 208 1.2 · 2020',v:11200,comp:'Auto Exemplo, Lda.',st:'por pagar',ft:''}
+];
+let atab='deals',ftN=14;
+const say=t=>{$('amsg').textContent=t};
+function renderAdm(){
+  const paid=DEALS.filter(d=>d.st==='paga'),due=DEALS.filter(d=>d.st==='por pagar');
+  const sum=a=>a.reduce((s,d)=>s+feeOf(d.v),0);
+  $('kpis').innerHTML=[
+   ['main',eur(sum(paid)),'Comissões recebidas este mês'],
+   ['',eur(sum(due)),`Por receber (${due.length})`],
+   ['',String(paid.length),'Negócios fechados'],
+   ['',String(AUC.length),'Carros em leilão']
+  ].map(([c,v,l])=>`<div class="kpi ${c}"><b>${v}</b><span>${l}</span></div>`).join('');
+  const cnt={pend:PEND.length,rev:REVIEW.length,ins:RALL.length};
+  $('atabs').querySelectorAll('button').forEach(b=>{
+    b.setAttribute('aria-current',String(b.dataset.t===atab));
+    const base=b.textContent.replace(/\d+$/,'').trim();b.innerHTML=esc(base)+(cnt[b.dataset.t]?`<i>${cnt[b.dataset.t]}</i>`:'');
+  });
+  let html='';
+  if(atab==='deals'){
+    html=`<div class="scroll"><table class="atab stack"><thead><tr><th>Data</th><th>Carro</th><th>Comprador</th><th class="n">Valor</th><th class="n">Comissão</th><th>Estado</th><th></th></tr></thead><tbody>${
+     [...DEALS].reverse().map((d,ri)=>{const i=DEALS.length-1-ri,cls=d.st==='paga'?'paga':d.st==='por pagar'?'por':'re';
+      return `<tr><td data-l="Data">${esc(d.d)}</td><td data-l="Carro">${esc(d.car)}${d.real?' <span class="st paga">real</span>':''}</td><td data-l="Comprador">${esc(d.comp)}</td><td data-l="Valor" class="n">${eur(d.v)}</td><td data-l="Comissão" class="n"><b>${eur(feeOf(d.v))}</b></td><td data-l="Estado"><span class="st ${cls}">${d.st==='paga'?'Paga':d.st==='por pagar'?(d.fecho?'Paga no fecho':'Por pagar'):'Reembolsada'}</span>${d.ft?`<br><small class="note">${esc(d.ft)}</small>`:''}</td><td data-l="">${d.st==='por pagar'?`<button class="sm p" data-a="pay" data-i="${i}">Marcar como paga</button><button class="sm" data-a="remind" data-i="${i}">Reenviar pedido</button>`:''}</td></tr>`}).join('')
+    }</tbody></table></div>`;
+  }
+  if(atab==='pend')html=PEND.length?`<div class="scroll"><table class="atab stack"><thead><tr><th>Pedido</th><th>Comprador</th><th>Telemóvel</th><th>Quer receber</th><th></th></tr></thead><tbody>${PEND.map((c,i)=>`<tr><td data-l="Pedido">${esc(c.data)}</td><td data-l="Comprador"><b>${esc(c.nome)}</b>${c.real?' <span class="st paga">registo real</span>':''}<br><small class="note">${esc(c.tipo)}</small></td><td data-l="Telemóvel">${esc(c.tel)}</td><td data-l="Quer receber">${esc(c.filtros)}</td><td data-l=""><button class="sm p" data-a="ok" data-i="${i}">Aprovar</button><button class="sm" data-a="no" data-i="${i}">Recusar</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">Não há compradores à espera de aprovação.</p>';
+  if(atab==='rev')html=REVIEW.length?`<div class="scroll"><table class="atab stack"><thead><tr><th>Carro</th><th>Vendedor</th><th class="n">Fotos</th><th>Verificação</th><th></th></tr></thead><tbody>${REVIEW.map((r,i)=>`<tr><td data-l="Carro"><b>${esc(r.car)}</b></td><td data-l="Vendedor">${esc(r.vend)}</td><td data-l="Fotos" class="n">${r.fotos} de 8</td><td data-l="Verificação">${esc(r.nota)}<div class="cks">${CKS.map(([k,l])=>`<label><input type="checkbox" data-r="${i}" data-k="${k}" ${r.ck[k]?'checked':''}> ${l}</label>`).join('')}</div></td><td data-l=""><button class="sm p" data-a="pub" data-i="${i}" ${CKS.every(([k])=>r.ck[k])?'':'disabled title="Complete a verificação para publicar"'}>Publicar na rede</button><button class="sm" data-a="fix" data-i="${i}">Pedir correção</button><button class="sm" data-a="ver" data-i="${i}">Agendar verificação</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">Não há carros para rever.</p>';
+  if(atab==='auc')html=`<div class="scroll"><table class="atab stack"><thead><tr><th>Carro</th><th class="n">Ofertas</th><th class="n">Melhor oferta</th><th class="n">Comissão prevista</th><th>Termina em</th></tr></thead><tbody>${AUC.map(a=>`<tr><td data-l="Carro"><b>${esc(a.car)}</b></td><td data-l="Ofertas" class="n">${a.ofertas}</td><td data-l="Melhor oferta" class="n">${a.best?eur(a.best):'—'}</td><td data-l="Comissão prevista" class="n">${a.best?eur(feeOf(a.best)):'—'}</td><td data-l="Termina em">${esc(a.left)}</td></tr>`).join('')}</tbody></table></div>`;
+  if(atab==='ins'){
+    const rows=[...RALL].sort((a,b)=>(b.criado||0)-(a.criado||0));
+    html=realMsg?`<p class="empty">${esc(realMsg)}</p>`:rows.length?`<div class="scroll"><table class="atab stack"><thead><tr><th>Data</th><th>Nome</th><th>Perfil</th><th>Telemóvel</th><th>Email</th><th>Estado</th></tr></thead><tbody>${rows.map(r=>`<tr><td data-l="Data">${esc(fmtD(r.criado))}</td><td data-l="Nome"><b>${esc(r.nome||'')}</b></td><td data-l="Perfil">${esc(r.perfil)}</td><td data-l="Telemóvel">${esc(r.tel||'')}</td><td data-l="Email">${esc(r.email||'')}</td><td data-l="Estado">${esc(r.estado||'')}</td></tr>`).join('')}</tbody></table></div>`
+      :`<p class="empty">${DB?'Ainda não há inscritos guardados. Cada registo feito nesta página aparece aqui.':'Os inscritos só aparecem na página publicada, com a sessão do Claude iniciada.'}</p>`;
+  }
+  $('apane').innerHTML=html;
+  $('apane').querySelectorAll('button[data-a]').forEach(b=>b.onclick=()=>act(b.dataset.a,+b.dataset.i));
+  $('apane').querySelectorAll('input[data-k]').forEach(c=>c.onchange=()=>{REVIEW[+c.dataset.r].ck[c.dataset.k]=c.checked?1:0;renderAdm()});
+}
+async function act(a,i){
+  const rd=(a==='pay'||a==='remind')?DEALS[i]:(a==='ok'||a==='no')?PEND[i]:null;
+  if(rd&&rd.real){
+    if(a==='remind'){say(`Pedido de pagamento reenviado a ${rd.comp} por WhatsApp e email.`);return}
+    let ok;
+    if(a==='pay'){const ft=`FT 2026/0${ftN++}`;ok=await saveDoc(rd.uid,d=>{const n=[...(d.negocios||[])];if(n[rd.k])n[rd.k]={...n[rd.k],st:'paga',ft};return {...d,negocios:n}});say(ok?`Pagamento de ${eur(feeOf(rd.v))} registado (${ft}).`:'Não foi possível guardar a alteração.')}
+    else{ok=await saveDoc(rd.uid,d=>({...d,comprador:{...(d.comprador||{}),estado:a==='ok'?'aprovado':'recusado'}}));say(ok?(a==='ok'?`${rd.nome} aprovado.`:`Pedido de ${rd.nome} recusado.`):'Não foi possível guardar a alteração.')}
+    await loadReal();renderAdm();return;
+  }
+  if(a==='pay'){const d=DEALS[i];d.st='paga';d.ft=`FT 2026/0${ftN++}`;say(`Pagamento de ${eur(feeOf(d.v))} registado (${d.ft}). Os dados do carro e do vendedor foram enviados a ${d.comp}.`)}
+  if(a==='remind')say(`Pedido de pagamento reenviado a ${DEALS[i].comp} por WhatsApp e email.`);
+  if(a==='ok'){const c=PEND.splice(i,1)[0];say(`${c.nome} aprovado. Mensagem de boas-vindas enviada; passa a receber os carros que encaixam nos filtros.`)}
+  if(a==='no'){const c=PEND.splice(i,1)[0];say(`Pedido de ${c.nome} recusado. Foi enviada uma mensagem a informar.`)}
+  if(a==='pub'){const r=REVIEW.splice(i,1)[0];AUC.unshift({car:r.car.split(' · ')[0],ofertas:0,best:0,left:'24 h 00 min'});say(`${r.car.split(' · ')[0]} publicado. Alerta enviado aos compradores com filtros compatíveis.`)}
+  if(a==='fix'){say(`Pedido de correção enviado a ${REVIEW[i].vend}.`)}
+  if(a==='ver'){say(`Proposta de horário para a verificação enviada a ${REVIEW[i].vend}.`)}
+  renderAdm();
+}
+$('atabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{atab=b.dataset.t;say('');renderAdm()});
+$('da').onclick=()=>show('ra');
+$('ago').onclick=()=>{
+  if($('am').value.trim()!=='admin@rodagem.pt'||$('ap').value!=='exemplo-admin')return $('ea').textContent='Email ou palavra-passe incorretos.';
+  $('ea').textContent='';acct={nome:'Tiago',perfil:'Administrador'};show('adm');
+};
+chips();
+
+// explicação guiada
+const TOURS={
+ r0:[['.pk[data-p=v]','Quer vender o seu carro?','Comece aqui. Cria a conta num minuto e recebe ofertas de vários compradores em 24 horas. Para quem vende, é grátis.'],
+     ['.pk[data-p=c]','Compra carros?','Stands e particulares registam-se aqui para receber carros antes de irem para os anúncios.'],
+     ['#wa','Ajuda sempre à mão','Carregue aqui a qualquer momento para ver de novo estas explicações, tirar dúvidas ou dar a sua opinião.']],
+ rv:[['#sn','Os seus dados','Nome, telemóvel e email. Durante o leilão, nenhum comprador vê estes dados.'],
+     ['label:has(#svm)','Avisos sobre a venda','Marque esta caixa para receber as ofertas por WhatsApp, SMS e email. Pode desligar quando quiser.'],
+     ['#rvgo','Criar conta','Carregue aqui para continuar. A seguir, descreve o carro.']],
+ rc:[['#rc .seg','Stand ou particular?','Escolha o seu caso. Muda só o nome que aparece.'],
+     ['#ftipo','Que carros quer receber','Escolha os tipos, o combustível, o preço e a zona. Só recebe carros que encaixam aqui.'],
+     ['#rcgo','Pedir adesão','Aprovamos a conta, normalmente no próprio dia, e começa a receber carros.']],
+ s1:[['#steps','Os passos da venda','São 5 passos. Vê sempre aqui onde está, e pode voltar atrás sem perder nada.'],
+     ['.plate','A matrícula','Escreva a matrícula do carro. Os traços aparecem sozinhos.'],
+     ['#mod','Marca e modelo','Por exemplo: Renault Clio 1.5 dCi.'],
+     ['#pret','Quanto quer pelo carro','O valor que gostava de receber. Os compradores veem este valor e fazem as ofertas deles.'],
+     ['#go1','Ver quanto vale','Mostra uma estimativa e passa às fotos.']],
+ s2:[['.big','Estimativa','Um valor de referência. O preço final vem das ofertas reais, e pode ficar acima.'],
+     ['.ph','Fotos guiadas','Toque em cada quadrado e tire a foto como no desenho. Quantas mais fotos, melhores as ofertas.'],
+     ['#notes','As suas notas','Escreva como falaria: o que o carro tem de bom e de menos bom.'],
+     ['#aidesc','Escrever com IA','Transforma as suas notas numa descrição clara. Pode sempre corrigir o texto.'],
+     ['#verif','Selo Verificado','Se quiser, vamos ver o carro antes do leilão. É grátis e ajuda a ter ofertas mais altas.'],
+     ['#go2','Continuar','Passa aos últimos detalhes.']],
+ sd:[['#vin','VIN do carro','Está no documento do carro (DUA): 17 letras e números. Só é enviado ao comprador que escolher.'],
+     ['#sd .seg','Origem','Nacional ou importado. Se for importado, diga de que país.'],
+     ['#cred','Crédito','Se ainda está a pagar o carro, indique aqui. Tratamos da liquidação com a financeira.'],
+     ['#pmin','Mínimo (opcional)','O valor mais baixo que aceita. Só você o vê e avisamos quando uma oferta passa este valor.'],
+     ['label:has(#srules)','Regras','Leia e aceite as regras. São iguais para todos e protegem os dois lados.'],
+     ['#goD','Pôr à venda','O carro vai para a nossa rede durante 24 horas. Não paga nada.']],
+ s3:[['#list','As ofertas','As ofertas aparecem aqui à medida que chegam. A melhor fica sempre em cima.'],
+     ['#floor','Preço garantido','A melhor oferta de um stand. É o mínimo que tem garantido se nenhum particular pagar mais.'],
+     ['.none','Nenhuma oferta serve?','Não é obrigado a aceitar. Pode voltar a leilão mais tarde, ou falar connosco.']],
+ s4:[['#trk','Acompanhe a venda','Cada passo fica marcado aqui. Avisamos por SMS e email sempre que avança.'],
+     ['.docs','Papelada','Tratamos dos documentos. Só tem de assinar no dia da entrega.']],
+ buy:[['#bchips','Os seus filtros','Só recebe carros que encaixam nestes filtros.'],
+      ['#blist','Carros para si','Toque num carro para ver a ficha completa.'],
+      ['.bid','Fazer uma oferta','Escreva o valor e envie. A oferta é selada: ninguém vê o seu valor, e é avisado se ficar em 1.º lugar.'],
+      ['#bfee','A comissão','Vê aqui quanto paga de comissão se ganhar o carro, e quando paga.']]
+};
+let curKey='r0',tourOn=true,tourSeen={};
+try{tourOn=localStorage.getItem('rodagem_tour_off')!=='1';tourSeen=JSON.parse(localStorage.getItem('rodagem_tour_seen')||'{}')}catch(e){}
+$('tourOn').checked=tourOn;
+$('tourOn').onchange=()=>{tourOn=$('tourOn').checked;try{localStorage.setItem('rodagem_tour_off',tourOn?'0':'1')}catch(e){}};
+const vis=el=>el&&el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden';
+let T=null;
+function endTour(){if(!T)return;clearInterval(T.iv);T.nodes.forEach(n=>n.remove());removeEventListener('resize',T.place);removeEventListener('keydown',T.key);const f=T.focus;T=null;if(f&&f.focus)f.focus()}
+function runTour(key,force){
+  if(T)endTour();
+  const steps=(TOURS[key]||[]).map(s=>({el:document.querySelector(s[0]),t:s[1],x:s[2]})).map(s=>({...s,el:s.el&&s.el.tagName==='INPUT'&&s.el.type==='checkbox'?s.el.closest('label')||s.el:s.el})).filter(s=>vis(s.el));
+  if(!steps.length)return;
+  tourSeen[key]=1;try{localStorage.setItem('rodagem_tour_seen',JSON.stringify(tourSeen))}catch(e){}
+  const block=document.createElement('div');block.className='tour-block';
+  const hl=document.createElement('div');hl.className='tour-hl';
+  const card=document.createElement('div');card.className='tour-card';card.setAttribute('role','dialog');card.setAttribute('aria-modal','true');card.setAttribute('aria-labelledby','tourT');
+  document.body.append(block,hl,card);
+  let i=0;
+  const place=()=>{
+    const s=steps[i];if(!s)return;const r=s.el.getBoundingClientRect(),pad=6;
+    Object.assign(hl.style,{top:(r.top-pad)+'px',left:(r.left-pad)+'px',width:(r.width+pad*2)+'px',height:(r.height+pad*2)+'px'});
+    if(innerWidth>600){
+      const cw=card.offsetWidth,ch=card.offsetHeight;let top=r.bottom+14;if(top+ch>innerHeight-10)top=Math.max(10,r.top-ch-14);
+      let left=Math.min(Math.max(10,r.left),innerWidth-cw-10);card.style.top=top+'px';card.style.left=left+'px';
+    }
+  };
+  const show=()=>{
+    const s=steps[i];
+    s.el.scrollIntoView({block:innerWidth>600?'center':'start',behavior:'auto'});
+    if(innerWidth<=600)scrollBy(0,-90);
+    card.innerHTML=`<h4 id="tourT"></h4><p></p><div class="tour-nav"><span class="tcount">${i+1} de ${steps.length}</span>${i?'<button class="sm" data-t="b">Anterior</button>':''}<button class="sm p" data-t="n">${i<steps.length-1?'Seguinte':'Percebi'}</button></div><button class="tour-skip" data-t="x">Saltar explicação</button>`;
+    card.querySelector('h4').textContent=s.t;card.querySelector('p').textContent=s.x;
+    card.querySelectorAll('button').forEach(b=>b.onclick=()=>{const a=b.dataset.t;if(a==='n'){if(i<steps.length-1){i++;show()}else endTour()}else if(a==='b'){i--;show()}else endTour()});
+    requestAnimationFrame(place);card.querySelector('[data-t=n]').focus();
+  };
+  const key2=e=>{if(e.key==='Escape')endTour();if(e.key==='ArrowRight'&&i<steps.length-1){i++;show()}if(e.key==='ArrowLeft'&&i>0){i--;show()}};
+  block.onclick=()=>{};
+  T={nodes:[block,hl,card],place,key:key2,focus:document.activeElement,iv:setInterval(place,400)};
+  addEventListener('resize',place);addEventListener('keydown',key2);
+  show();
+}
+function maybeTour(key){curKey=key;if(tourOn&&!tourSeen[key])setTimeout(()=>{if(curKey===key)runTour(key)},450)}
+$('tourNow').onclick=()=>{$('wap').hidden=true;$('wa').setAttribute('aria-expanded','false');runTour(curKey,true)};
+
+// opinião
+const WHATSAPP_OPINIAO='';  // escreva aqui o seu número com indicativo, só dígitos. Ex.: '3519XXXXXXXX'
+const fbLink=()=>{const t='Opinião sobre a Rodagem (versão de teste): '+$('fbText').value.trim();
+  if(WHATSAPP_OPINIAO){$('fbSend').href='https://wa.me/'+WHATSAPP_OPINIAO+'?text='+encodeURIComponent(t);$('fbSend').hidden=false}else{$('fbSend').hidden=true}};
+$('fbText').addEventListener('input',fbLink);fbLink();
+if(!WHATSAPP_OPINIAO)$('fbMsg').textContent='Copie o texto e envie-o a quem lhe pediu para testar.';
+$('fbSend').addEventListener('click',e=>{if(!$('fbText').value.trim()){e.preventDefault();$('fbMsg').textContent='Escreva primeiro a sua opinião.'}});
+$('fbCopy').onclick=async()=>{const t=$('fbText').value.trim();if(!t){$('fbMsg').textContent='Escreva primeiro a sua opinião.';return}
+  try{await navigator.clipboard.writeText('Opinião sobre a Rodagem: '+t);$('fbMsg').textContent='Texto copiado. Cole-o numa mensagem.'}catch(e){$('fbMsg').textContent='Não foi possível copiar. Selecione o texto e copie à mão.'}};
+$('fbOpen').onclick=()=>{$('wap').hidden=false;$('wa').setAttribute('aria-expanded','true');$('fbText').focus()};
+
+$('wa').onclick=()=>{const p=$('wap'),open=p.hidden;p.hidden=!open;$('wa').setAttribute('aria-expanded',String(open))};
+maybeTour('r0');
+}
+</script>
+</body>
+</html>
