@@ -31,6 +31,15 @@ button,input,select{font:inherit;font-size:16px}
 .note{font-size:13px;color:var(--soft)}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.opt{font-weight:400;opacity:.7;font-size:.85em}
+.comps{margin:10px 0;border:1px solid var(--line,#ddd);border-radius:10px;padding:8px 12px}
+.comps summary{cursor:pointer;font-weight:600}
+.comps ul{list-style:none;margin:8px 0 0;padding:0}
+.comps li a{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--line,#ddd);color:inherit;text-decoration:none}
+.comps li a:hover span{text-decoration:underline}
+.noest,.needmat{border:2px dashed currentColor;border-radius:12px;padding:12px 14px;margin:10px 0}
+.noest p{margin:6px 0 0}
+#mat2{text-transform:uppercase;max-width:140px}
 </style>
 </head>
 <body>
@@ -291,8 +300,8 @@ textarea:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
    <div class="steps" id="steps"><span>1 · O carro</span><span>2 · Fotos</span><span>3 · Detalhes</span><span>4 · Ofertas</span><span>5 · Venda</span></div>
 
    <section id="s1">
-    <label for="mat">Matrícula</label>
-    <div class="plate"><div class="eu"><svg width="30" height="30" viewBox="-15 -15 30 30" aria-hidden="true"><g fill="#ffd400" id="stars"></g></svg>P</div><input id="mat" maxlength="8" placeholder="AA-00-AA" autocomplete="off" value="AT-27-PQ"></div>
+    <label for="mat">Matrícula <span class="opt">(opcional)</span></label>
+    <div class="plate"><div class="eu"><svg width="30" height="30" viewBox="-15 -15 30 30" aria-hidden="true"><g fill="#ffd400" id="stars"></g></svg>P</div><input id="mat" maxlength="8" placeholder="AA-00-AA" autocomplete="off"></div>
     <div class="grid">
      <div class="field"><label for="marca">Marca</label><select id="marca"></select></div>
      <div class="field"><label for="modelo">Modelo</label><select id="modelo"></select></div>
@@ -314,9 +323,9 @@ textarea:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
      <div class="field"><label for="km">Quilómetros</label><input id="km" type="number" min="0" step="1000" value="112000" inputmode="numeric"></div>
     </div>
     <div class="grid">
-     <div class="field"><label for="pret">Quanto quer pelo carro (€)</label><input id="pret" type="number" min="300" step="100" value="11000" inputmode="numeric"></div>
+     <div class="field"><label for="pret">Quanto quer pelo carro (€) <span class="opt">(opcional)</span></label><input id="pret" type="number" min="300" step="100" placeholder="Se não souber, deixe em branco" inputmode="numeric"></div>
     </div>
-    <p class="note">Só precisamos disto para começar. Os outros dados pedimos depois das fotos.</p>
+    <p class="note">Só precisamos disto para começar. A matrícula e o valor podem ficar em branco: se não souber quanto pedir, mostramos os anúncios reais de carros parecidos e os compradores fazem as ofertas.</p>
     <div class="row"><button class="btn" id="go1">Ver quanto vale</button><span class="err" id="e1" role="alert"></span></div>
    </section>
 
@@ -677,36 +686,47 @@ function step(n){
   $('app').scrollIntoView({behavior:'smooth',block:'start'});
 }
 
-// estimativa calibrada com anúncios do Standvirtual (cerca de 330 anúncios, out. 2026)
-const SV_MODELS=[['renault clio',21036,0.9518,/\bclio\b/,'renault/clio'],['peugeot 208',19265,0.9408,/\b208\b/,'peugeot/208'],['volkswagen golf',20173,0.9264,/\bgolf\b/,'volkswagen/golf'],['peugeot 308',22628,0.9285,/\b308\b/,'peugeot/308'],['renault megane',28223,0.9255,/\bmegane\b/,'renault/megane'],['renault captur',25021,0.946,/\bcaptur\b/,'renault/captur'],['opel corsa',18216,0.9458,/\bcorsa\b/,'opel/corsa'],['volkswagen polo',24210,0.9449,/\bpolo\b/,'volkswagen/polo'],['seat ibiza',19849,0.9541,/\bibiza\b/,'seat/ibiza'],['seat leon',26483,0.938,/\bleon\b/,'seat/leon'],['nissan qashqai',30907,0.9493,/\bqashqai\b/,'nissan/qashqai'],['citroen c3',17437,0.9326,/\bcitroen\b.*\bc3\b|\bc3\b.*\bcitroen\b/,'citroen/c3'],['bmw serie 3',33585,0.9585,/\bbmw\b.*\b(serie 3|3[12]\d ?[di]?|330e?)\b/,'bmw/serie-3'],['mercedes classe a',49220,0.9217,/\b(mercedes|benz)\b.*\b(classe a|a ?1[468]0|a ?2[05]0|a ?35)\b/,'mercedes-benz/classe-a'],['peugeot 3008',33520,0.9183,/\b3008\b/,'peugeot/3008']];
-const SV_SEG={"cit": [19887, 0.945], "fam": [24168, 0.9296], "suv": [29595, 0.9379], "pre": [40658, 0.9401], "com": [24168, 0.9296]};
-const SV_KM=0.9776;
+// anúncios reais do Standvirtual (ano, km, combustível, preço, id do anúncio)
+const LISTINGS={"Renault|Clio": "2019,191000,G,10900,ID8Q1qtf;2022,131886,D,13990,ID8Q0Rlf;2022,67951,G,13990,ID8PY1Dh;2025,20025,L,19400,ID8Q0RN6;2023,51153,G,12950,ID8Q1uxB;2014,166971,G,5900,ID8Q0WrT;2023,64736,D,15100,ID8Q1nQb;2023,69060,D,15100,ID8Q1nQd;2021,46838,G,12900,ID8Q1obU;2023,91814,D,14400,ID8Q1nQ7;2023,97046,D,14400,ID8Q1nQh;2005,303000,D,2490,ID8Q1rzX;2018,96000,G,12440,ID8Q1sKX;2022,44999,G,14900,ID8Q1swp;2021,103000,H,14900,ID8Q1603;2021,120599,H,14990,ID8Q1dwk;2023,61345,G,13390,ID8Q0Nn8;2023,58189,H,14900,ID8Q1sLu;2023,58892,G,13990,ID8Q0Ns8;2023,67629,G,13390,ID8Q0Nn5;2023,26000,H,18000,ID8Q0AAi;2024,68963,L,15490,ID8Q0Jfn;2014,70000,G,10500,ID8Q0AiY;2014,82000,G,8900,ID8Q1pPn;2018,170470,D,8990,ID8Q1uSx;2019,67900,D,13990,ID8Q1uKL;2024,51932,G,16900,ID8Q0E2p;2006,251569,D,4950,ID8Q1oH6;2009,81800,G,4480,ID8Q1s0N;2024,40000,L,16490,ID8Q15fH;2020,95000,G,12950,ID8Q1l5g;2021,64018,G,12450,ID8Q1pPA;2020,151000,D,10999,ID8Q1uTO;2019,112134,G,8500,ID8Q1i0c;2025,34450,L,19399,ID8Q0Jzo;2017,81000,D,11990,ID8PYbc3", "Peugeot|208": "2025,17208,G,17480,ID8Q1qAu;2020,104240,G,13899,ID8Q1frD;2023,62593,G,13490,ID8Q0pbw;2020,84000,G,10450,ID8Q1u0f;2018,70790,G,8850,ID8Q1oAc;2018,120717,G,7990,ID8Q1f2W;2022,91425,D,14900,ID8Q1hNX;2024,11990,G,18900,ID8Q1swI;2024,21215,G,14880,ID8Q1phu;2025,21969,G,15480,ID8Q1pht;2016,179000,G,6800,ID8Q0Ngn;2018,70370,G,7989,ID8Q0ST2;2019,170000,D,10490,ID8Q18Jb;2024,47700,G,12990,ID8Q1nRB;2016,227200,G,4500,ID8Q1hSK;2020,58800,G,10990,ID8Q1mpt;2025,8575,G,17880,ID8Q1pi3;2019,54138,D,9990,ID8Q0ZiG;2018,151000,D,8490,ID8Q1tl1;2018,25000,G,9800,ID8Q1rT2;2022,148136,G,10250,ID8Q0Nbn;2016,115300,G,6700,ID8Q0KO6;2021,87299,G,9350,ID8Q0X0d;2016,113485,D,9750,ID8Q13d8;2024,81771,G,12990,ID8Q1oAS;2025,11963,G,15890,ID8Q1pi0;2025,21637,G,15480,ID8Q1phz;2016,59000,G,8490,ID8Q0UFi;2024,39000,G,14840,ID8Q0xkC;2015,75314,G,7950,ID8Q0shu;2023,54000,G,14600,ID8PZLVr;2015,56600,D,8990,ID8Q1q2V;2013,149000,G,6950,ID8Q0StG;2025,34118,G,16980,ID8Q1phU;2025,37710,G,16980,ID8Q1phR;2012,268000,D,4990,ID8Q1bia", "Opel|Astra": "2023,18000,E,27990,ID8PJSoB;2023,57192,G,16850,ID8Q0ty4;2010,263407,D,6990,ID8Q14re;2022,77000,P,21990,ID8PVYtd;2018,62500,D,11990,ID8Q0P0E;2010,285860,D,3990,ID8Q12JY;2023,22000,D,21990,ID8PYSJz;2016,86000,G,9930,ID8Q0lQK;2023,129500,D,17990,ID8Q12RC;2016,74801,G,10500,ID8Q0Vxs;2019,61710,G,13490,ID8Q12sc;2007,294358,D,1750,ID8Q12OM;2016,169000,D,6500,ID8Q0XCA;2010,159108,G,4000,ID8Q12nI;2019,100000,D,11489,ID8PSMvi;2008,263555,D,2950,ID8Q11QE;2026,8762,G,26990,ID8Q0SwJ;2009,254000,D,2800,ID8Q0VEf;2017,165533,D,8500,ID8Q0CAO;2020,91000,D,13190,ID8Q0MIq;2005,120000,D,9999,ID8PPcxm;2010,311625,D,3900,ID8Q13Kb;2008,183000,D,3850,ID8Q15Lc;2014,85000,D,6700,ID8Q0VXB;2011,107000,G,6750,ID8Q12yq;2010,220766,D,3400,ID8Q0C8h;2024,13677,P,24890,ID8Q14hf;2011,269204,D,5900,ID8Q1pl3", "Porsche|Macan": "2018,98000,G,42990,ID8Q1pHD;2025,23000,E,84750,ID8Q1aDV;2025,12950,E,78500,ID8Q0Aer;2023,56000,G,65500,ID8Q0vyh;2018,118990,G,51500,ID8Q0V42;2024,23000,E,76800,ID8Q1foY;2015,218000,D,34900,ID8Q0Mme;2016,154300,D,39990,ID8Q0XZh;2025,12875,E,74000,ID8PZHaj;2021,46900,G,69911,ID8Q1dOI;2025,14000,E,78890,ID8Q1r7y;2025,15328,E,74500,ID8Q1uNV;2017,163000,G,34999,ID8Q1rjP;2017,100203,G,42900,ID8Q0Ws7;2025,28800,E,80000,ID8Q1srj;2025,11343,E,79900,ID8Q1qni;2016,132000,G,44950,ID8Q0Sik;2025,14000,E,82750,ID8Q12nN;2024,26000,E,76800,ID8Q1kvb;2025,20610,E,83990,ID8Q1rad;2023,35000,G,77950,ID8Q1oKR;2014,142000,D,35999,ID8Q1byA;2026,13500,E,81875,ID8Q1uFU;2016,95000,G,42990,ID8Q0zwR;2023,59000,G,74900,ID8Q1mgQ;2015,100640,G,37990,ID8PZQUo;2025,23000,E,97750,ID8Q1s5y;2025,3300,E,77450,ID8Q0Dj1;2015,198658,D,36990,ID8Q0XuS;2025,39698,E,81500,ID8Q1oQx;2020,113306,G,47990,ID8Q0NNo;2024,29000,E,84600,ID8PO2Pf;2024,31031,E,75900,ID8Q1qVq", "Volkswagen|Golf": "2021,68251,G,36950,ID8Q1cmt;2020,88000,D,19490,ID8Q0ZDl;2021,64000,G,36500,ID8PX3y1;2014,183031,G,32990,ID8Q0JEH;2018,77930,G,24450,ID8Q0IZD;2025,7773,P,34990,ID8Q0EHV;2025,7925,P,33990,ID8Q0ImG;2025,9741,P,34990,ID8Q0EIe;2007,197000,G,5490,ID8Q16My;2008,136609,G,10500,ID8Q19z0;2025,16000,P,33990,ID8Q0Jir;2023,26157,G,31999,ID8Q0ZWI;2010,179469,D,7490,ID8Q163s;2025,6150,G,43500,ID8PZ6GC;2021,61000,P,22490,ID8Q14bi;2021,83883,P,22890,ID8Q16Rs;2025,16800,P,35490,ID8Q19Ui;2021,74500,P,25900,ID8Q0Jji;2022,132258,L,15990,ID8PY1fH;2024,13018,G,38500,ID8Q0UUz;2012,199000,D,12990,ID8Q0Lhc;2017,54700,G,23900,ID8Q1aOp;2006,170000,G,3000,ID8Q17pJ;2013,178928,D,15750,ID8PZJ9A;2006,152381,G,5250,ID8Q17M3;2013,166000,D,13900,ID8Q19yl;2013,169279,D,9790,ID8Q0Iof;2008,133951,D,7000,ID8Q1d14;2012,92000,G,14000,ID8PSLZ4;2024,18915,P,34500,ID8Q0Cdv;2023,45320,G,21450,ID8Q0XV8;2007,213000,D,7590,ID8Q0SBQ", "Peugeot|308": "2022,78729,G,20990,ID8PSWDp;2024,73200,P,21900,ID8Q0Qky;2024,8000,G,16950,ID8Q116l;2022,76412,G,17999,ID8Q0iAd;2022,63000,P,21400,ID8Q0ZJQ;2011,259000,D,4500,ID8Q0VI4;2022,51170,P,24990,ID8Q1aF8;2015,230400,D,4900,ID8Q0ZQu;2024,6000,G,16950,ID8Q116a;2022,135000,P,20450,ID8Q0O2a;2019,47000,D,13990,ID8Q0NWN;2017,160918,G,6990,ID8Q19q8;2019,131000,G,8900,ID8Q1118;2016,61000,G,9950,ID8Q0K74;2015,152000,D,7950,ID8Q12VX;2017,109917,G,9750,ID8Q1bqr;2021,92693,D,13900,ID8Q0eFN;2018,203004,D,6990,ID8Q1c1J;2018,110800,G,19990,ID8Q0JFJ;2020,146739,G,8250,ID8Q1bro;2017,173300,G,6700,ID8Q0KkL;2015,132000,G,7700,ID8PW2Z9;2023,86606,P,17100,ID8Q1b23;2015,59437,G,8790,ID8Q0WFD;2017,144645,G,7490,ID8Q0LQY;2013,255000,D,9950,ID8Q0ont;2014,246700,D,7900,ID8Q15u7;2019,81788,G,11990,ID8Q104y;2021,149500,D,14900,ID8PIGa7;2020,175270,G,8450,ID8Q1bpN;2014,177000,D,6990,ID8Q120a;2017,63009,G,9990,ID8Q11z6;2022,96000,D,16290,ID8Q0ohL;2018,87027,G,9790,ID8Q19Mu", "Renault|Mégane": "2018,145000,D,13900,ID8Q1pNB;2009,248000,D,3599,ID8Q1uKJ;2017,115975,D,13800,ID8Q1uD4;2021,104884,D,13990,ID8Q0Cuq;2009,78022,G,6490,ID8Q1o9i;2011,136699,D,6900,ID8Q1rAR;2019,166497,D,10480,ID8Q1uSD;2020,70129,G,33900,ID8Q0Hj9;2008,120000,D,4900,ID8Q1t3k;2004,88121,D,4950,ID8Q1tFI;2022,130290,P,15990,ID8Q1fWH;2021,74691,D,18000,ID8Q0NH0;2019,162081,G,10490,ID8Q0FIN;2018,120216,G,16990,ID8Q0LDR;2020,51200,G,36950,ID8Q0n5J;2004,163250,G,2750,ID8Q1oex;2022,148411,D,13490,ID8Q0ssJ;2021,108642,P,16990,ID8Q1sW4;2023,43320,P,19990,ID8PTGn7;2015,99540,G,8500,ID8Q0S1C;2005,194450,D,3590,ID8Q1r38;2016,133000,D,12500,ID8Q0mfv;2018,70891,G,12900,ID8Q0pnq;2016,97000,D,15900,ID8Q13ZH;2015,172000,D,7950,ID8Q0S4Z;2016,46095,G,13000,ID8Q11zk;2021,185313,D,11490,ID8PYqvN;2019,38268,G,14000,ID8Q1lQq;2017,184000,D,9990,ID8Q1mvk;2014,232000,D,5990,ID8Q1edf;2016,252409,D,7990,ID8Q0Q0W;2019,58218,G,36999,ID8PXTfm;2021,71000,G,39900,ID8Q1cUW", "Renault|Captur": "2023,72313,G,18500,ID8Q0Hqr;2024,55650,G,15990,ID8Q15rU;2013,170000,D,10990,ID8Q0ZU8;2019,66036,D,15500,ID8Q1lp4;2022,41417,H,20200,ID8Q1sne;2022,38252,P,21400,ID8Q1lZ7;2018,193999,D,9950,ID8Q1bHS;2021,113945,P,17800,ID8Q1tS2;2014,174960,G,8460,ID8Q0JRC;2026,9545,H,26000,ID8Q14b9;2019,65800,G,14600,ID8Q1u1d;2013,174810,D,8950,ID8Q0CGZ;2022,99858,H,16990,ID8Q1rzV;2014,219000,D,9990,ID8Q0BjO;2022,90000,H,16990,ID8Q0MOx;2017,62000,G,13349,ID8PZT41;2020,51668,G,15490,ID8Q1b1S;2024,66464,G,15990,ID8Q19Z2;2021,124896,G,14450,ID8Q1qJX;2015,83000,D,12750,ID8Q180X;2020,90500,G,15990,ID8Q1anE;2023,42446,P,22490,ID8Q0Kfj;2017,110851,G,11490,ID8Q10Zn;2023,49256,G,16499,ID8Q1ry5;2016,99482,G,10900,ID8Q1h5t;2018,54560,D,13990,ID8Q1rHq;2018,49900,G,13990,ID8Q1iZp;2015,65638,G,10990,ID8Q1dUG;2018,60000,G,13890,ID8Q0S8L;2020,77500,P,18490,ID8Q1aDt;2022,64664,P,21500,ID8PZc5S;2024,56711,L,19490,ID8PXhGG;2015,109000,G,9450,ID8Q1rQ5;2018,118000,G,12750,ID8Q1miE;2022,102500,H,16998,ID8Q1752;2022,28532,H,21800,ID8Q1snb", "Opel|Corsa": "2023,86126,D,15900,ID8Q0AEa;2023,84094,D,15900,ID8Q0AFq;2022,94301,D,13950,ID8Q154w;2022,73500,D,12900,ID8Q0V8R;2013,84541,D,8900,ID8Q17qJ;2021,37487,D,12950,ID8Q1al8;2016,106000,G,8500,ID8Q1cHM;2015,181300,G,6950,ID8Q0pIx;2015,130000,G,6990,ID8Q0THy;2008,155480,D,3980,ID8Q1b2r;2022,121013,D,10990,ID8Q17sq;2018,55000,D,9750,ID8Q17sQ;2022,36502,G,13400,ID8Q0Qpx;2023,56500,G,14990,ID8Q1eAA;2022,57845,G,11900,ID8Q16mr;2021,44420,G,12499,ID8Q12up;2007,156938,G,4999,ID8Q15PM;2023,52388,D,14488,ID8Q1cp8;2022,88000,G,11000,ID8Q1cHW;2023,57000,D,14900,ID8Q16fg;2016,207000,D,5399,ID8Q1bCv;2024,36000,G,15990,ID8Q0p4x;2021,106310,G,10390,ID8Q0Vfr;2024,12507,E,23990,ID8PZWyj;2017,135540,G,9980,ID8Q131m;2017,63700,G,7489,ID8Q12tg;2009,151000,G,16500,ID8Q1bMh;2010,58000,G,6990,ID8Q1fr2;2010,204505,G,4500,ID8Q1doQ;2018,105371,G,9990,ID8Q0cK1;2019,40850,G,9980,ID8Q1c6z;2025,20000,G,17990,ID8PZOCH;2010,63000,G,5000,ID8Q187w", "Seat|Ibiza": "2023,19428,G,15890,ID8Q0WUN;2012,274659,D,5999,ID8Q14qX;2016,200000,D,7350,ID8Q13eo;2015,234926,D,5250,ID8Q0UbW;2012,264000,D,6950,ID8Q0TwH;2023,76196,G,13900,ID8Q0eYk;2024,68381,G,15500,ID8Q15KK;2019,152730,D,11200,ID8Q0AeG;2023,80100,G,14250,ID8Q0eWN;2024,36285,G,14900,ID8Q0f9h;2023,78047,G,14300,ID8Q0VOa;2023,34074,G,15100,ID8Q0Tg9;2023,28792,G,15100,ID8Q0SVc;2024,51033,G,16900,ID8Q0WKT;2004,170000,G,1990,ID8Q16BH;2016,58000,G,8990,ID8Q14Ij;2024,32347,G,15980,ID8Q0VJ2;2014,273533,D,5900,ID8Q0IMp;2024,44226,G,15750,ID8Q150E;2009,76952,G,7750,ID8PZ8yd;2023,20730,G,19500,ID8Q0WLW;2024,60099,G,15980,ID8Q13Jm;2024,40636,G,18900,ID8Q0L05;2024,59705,G,16200,ID8Q0Tgg;2025,36631,G,16990,ID8Q0LZR;2024,60000,G,17790,ID8PXVNK;2014,158000,D,7250,ID8Q0gLH;2011,120000,G,9999,ID8Q0FJ4;2008,103000,G,5900,ID8Q0Urd;2010,98176,D,5100,ID8Q16t6;2025,27500,G,17950,ID8Q0Bpo;2026,6000,G,20350,ID8Q0FJN;2019,39585,G,12490,ID8Q15NB", "Seat|Leon": "2023,41000,G,19900,ID8Q110d;2020,111964,G,14400,ID8Q175u;2010,183800,D,5990,ID8Q16VM;2014,156500,D,15900,ID8PKVZy;2015,131322,D,11000,ID8Q14dq;2015,250000,D,6999,ID8Q0Tq5;2010,199000,D,6900,ID8Q0jVm;2019,174867,G,11990,ID8Q0We2;2011,210000,D,5500,ID8Q0XW8;2014,168000,G,18500,ID8Q0Rse;2011,168517,D,5980,ID8Q15nI;2010,207000,G,5500,ID8Q0PXT;2017,144990,G,22500,ID8Q11b8;2018,120000,G,10990,ID8Q14iC;2020,39998,P,20290,ID8PZHsW;2022,195000,D,12980,ID8Q0JGz;2007,240000,D,4250,ID8Q0Lml;2016,166844,D,16800,ID8Q16Dz;2005,128339,D,13900,ID8PZ8yg;2021,58600,P,19000,ID8Q0q89;2008,180000,D,5000,ID8Q11Gl;2008,228262,D,10900,ID8PYh5s;2006,178500,D,9900,ID8Q174F;2021,181221,P,16690,ID8PXghQ;2008,190000,D,6450,ID8Q0y2N;2021,148715,P,16990,ID8Q0P5W;2008,136000,D,9750,ID8Q0Wu1;2006,223000,D,4000,ID8Q147g;2015,199000,D,14900,ID8Q15Wk;2017,94500,G,24900,ID8Q0rng;2015,135900,G,21900,ID8PSVLe;2009,148651,G,9000,ID8Q14XP;2008,220000,G,3500,ID8Q16Rx", "Nissan|Qashqai": "2015,158311,D,12690,ID8Q1p0h;2023,69600,G,20900,ID8Q0pZ0;2022,85000,G,19900,ID8Q187u;2015,199431,D,12900,ID8Q0j83;2018,114900,D,15800,ID8PZSV3;2016,130649,D,12499,ID8Q1sL5;2025,38009,H,27490,ID8Q1oiL;2013,85000,D,9500,ID8Q1uSe;2012,85668,D,9490,ID8Q1me1;2025,45000,G,25900,ID8Q1jDk;2023,71330,G,21990,ID8Q0exc;2015,106378,D,15000,ID8PY4FM;2025,51490,H,29990,ID8Q1t6b;2017,52000,D,15650,ID8Q1rII;2025,8848,G,25990,ID8PYQ0T;2025,13000,G,25990,ID8Q1q3O;2023,32613,G,23900,ID8Q0OIT;2019,122673,G,14999,ID8Q1oEn;2016,58500,G,14700,ID8Q1hZi;2025,30689,G,31290,ID8Q164t;2017,107366,D,14990,ID8Q0LDQ;2025,37000,G,26990,ID8PZ6Yc;2024,74627,H,24980,ID8Q1sG9;2024,77000,G,22950,ID8Q1rvn;2019,97000,D,17900,ID8Q0tcI;2013,114935,D,9950,ID8Q1udH;2019,87038,D,17499,ID8Q1sah;2015,194842,D,11950,ID8Q1pRF;2021,130219,G,20950,ID8PZ7Ye;2024,65817,G,22499,ID8Q1bB3;2024,64000,G,18400,ID8Q1nUL;2024,77980,H,25900,ID8Q1bNU;2024,79297,H,19750,ID8Q1rSW;2025,41730,G,27490,ID8Q167i;2025,41500,G,27490,ID8Q19fM", "Citroën|C3": "2024,57496,G,13890,ID8Q1ctG;2020,41236,G,11200,ID8Q1kfy;2022,129000,G,11500,ID8Q1lAA;2024,53208,G,13490,ID8Q192i;2021,62000,D,11950,ID8Q1phv;2020,140000,D,7990,ID8Q1dDY;2017,82763,D,14990,ID8Q0Sa7;2017,125000,G,6990,ID8Q1p0V;2008,111411,G,2990,ID8Q0TTQ;2021,81388,G,11990,ID8Q1iQd;2020,32761,G,11990,ID8Q1p3z;2014,148960,G,5980,ID8Q0ynC;2016,167000,D,6690,ID8Q0C6t;2024,41856,G,14200,ID8Q1nMf;2016,137808,G,4350,ID8Q0Wgr;2024,34800,G,14290,ID8Q15fv;2016,87945,G,6700,ID8Q0OP3;2021,137000,G,8490,ID8PZcej;2021,122000,G,10990,ID8PVjhw;2019,241000,D,8990,ID8Q1nt5;2014,79861,G,8200,ID8Q1gfp;2012,106000,G,5190,ID8Q12UT;2018,86346,G,9900,ID8PZU1z;2016,79000,G,7390,ID8Q1rFw;2017,174430,D,9450,ID8Q17Dp;2024,12760,G,12500,ID8Q16qq;2013,275500,D,3950,ID8Q0KNi;2020,87192,G,10980,ID8Q0zFU;2015,120338,G,6950,ID8Q1o2u;2010,78372,D,6250,ID8Q16nv;2014,42000,G,9900,ID8Q0BUl;2016,131000,G,6290,ID8Q0WT3;2021,53000,G,9450,ID8Q1miJ;2018,35679,G,10450,ID8Q19hP", "BMW|Série 3": "2011,224000,D,10900,ID8Q1pPH;2019,171000,D,17500,ID8Q14O9;2021,103000,P,31950,ID8Q1q6s;2024,56000,P,40240,ID8Q1utC;2022,60000,P,35640,ID8Q0x1m;2002,206065,D,3800,ID8Q1lyW;2002,189134,D,5150,ID8Q1uT4", "Mercedes-Benz|Classe A": "2020,86718,D,21990,ID8Q0KZg;2020,120644,G,18750,ID8Q1egW;2025,55217,D,31950,ID8PX96R;2008,157000,G,4990,ID8Q1eL1;2026,6090,P,34900,ID8Q19cY;2009,199000,D,6980,ID8PXDcq;2008,161547,D,6500,ID8Q1ese;2010,187007,D,7890,ID8Q14DM;2013,118441,D,16450,ID8Q19Gp;2021,162453,P,18990,ID8Q1eAi;2013,138000,D,11990,ID8Q1f00;2020,82915,D,22490,ID8Q1a8s", "Peugeot|3008": "2019,70103,G,15400,ID8Q15JW;2020,142624,D,19900,ID8PRFI8;2012,232000,H,7999,ID8Q18To;2026,7218,G,30490,ID8Q1jpI;2022,62000,H,23499,ID8Q0R2r;2018,168000,D,14990,ID8Q1s93;2017,200000,D,14750,ID8Q1k80;2026,16648,G,31800,ID8Q1qig;2022,74989,P,20900,ID8Q11Z1;2026,9825,G,29750,ID8Q1qAm;2021,29568,P,20750,ID8Q1tlc;2024,58675,G,21490,ID8Q1hTb;2019,118300,D,13390,ID8Q0soW;2022,50000,P,22490,ID8Q0LHo;2023,31441,P,22190,ID8Q123r;2016,106644,G,6850,ID8Q0Dmb;2021,157430,P,17990,ID8Q17Qp;2022,149900,D,15750,ID8Q13mw;2018,236621,D,12600,ID8Q0Znr;2022,122000,D,15999,ID8Q0ne6;2025,18825,G,28990,ID8Q1abi;2022,121900,D,21800,ID8PVakq;2023,80000,P,21900,ID8Q1uDY;2021,101590,G,14990,ID8PZWyK;2026,17000,G,31500,ID8Q1kJI;2023,32844,P,22090,ID8Q1mdN;2025,27411,G,29900,ID8Q0ngx;2025,49000,G,27750,ID8Q18KB;2023,71691,P,24990,ID8Q0lj3;2026,12017,G,32500,ID8Q1btr;2026,14900,G,29950,ID8Q1lbC;2018,141831,D,15486,ID8Q0NZK;2022,70000,P,22400,ID8Q1aEV;2023,95000,P,21900,ID8Q1uBp;2021,72000,P,19800,ID8Q15PS", "Volkswagen|Polo": "2016,74500,G,7980,ID8Q1j6n;2025,46862,G,17980,ID8Q1qrF;2025,31316,G,19490,ID8Q1pky;2017,64000,G,13500,ID8Q16qD;2007,114500,G,3800,ID8Q1stz;2009,124400,D,9500,ID8Q1hFr;2024,68206,G,14990,ID8Q19YN;2015,97384,G,14950,ID8Q1spI;2022,110024,G,11750,ID8Q1oCg;2004,235000,D,3950,ID8Q1fyI;2025,13934,G,29490,ID8Q177m;2025,8527,G,29990,ID8Q1u1o;2014,117015,D,7980,ID8PYN7X;2025,26530,G,18690,ID8Q1jLe;2024,54318,G,18750,ID8PY1UC;2020,84597,G,12980,ID8Q19WD;2010,84100,D,7900,ID8Q10fS;2020,124714,D,13900,ID8Q1pPq;2019,88389,G,11290,ID8Q1sb1;2003,173000,G,3000,ID8Q1n1O;2010,194950,G,5690,ID8Q1sLL;2012,200150,G,6200,ID8Q1nbs;2014,188482,D,7990,ID8Q0BNA;2013,150000,G,12900,ID8Q187N;2006,210000,D,4499,ID8Q1svJ;2013,248576,D,6980,ID8Q1rxw;2022,40000,G,21900,ID8Q0fNl;2022,77279,G,14650,ID8Q1jgW;2010,193117,D,6500,ID8Q0UDW;2010,257794,D,4999,ID8Q1ksl;2008,186230,G,4750,ID8Q1k06;2015,127557,G,7432,ID8Q1pSd;2005,238517,G,4750,ID8Q1oNb;2007,150111,G,3250,ID8Q0BeU;2018,151994,D,11250,ID8PYqhT", "Toyota|Yaris": "2022,78000,H,21990,ID8Q0GYA;2024,49133,H,23250,ID8Q0q6d;2016,132153,D,12990,ID8PQ5en;2021,121535,G,11990,ID8PZbEd;2010,89481,D,8790,ID8Q12eD;2021,31596,H,18490,ID8Q1aAh;2005,117000,G,5999,ID8Q0x3l;2022,49174,H,21500,ID8Q0SYy;2014,141556,G,10900,ID8Q0piE;2003,220000,G,3750,ID8Q0Tof;2007,146000,G,4899,ID8Q1bwX;2009,199000,G,7490,ID8PXDRz;2014,155500,G,8900,ID8Q16pE;2001,125000,G,3600,ID8Q1cQu;2011,173319,D,7999,ID8Q12ay;2000,242125,G,1990,ID8Q182t;2016,203000,D,5990,ID8Q1ceI;2009,207000,D,5800,ID8Q0yI4;2022,133520,H,16900,ID8Q0N5I;2007,210000,G,3990,ID8Q16Eh;2007,184000,G,6500,ID8PZPM6;2025,38593,H,22000,ID8Q1cuW;2019,110979,G,13500,ID8Q174J;2013,91948,G,9990,ID8Q0YyL;2024,20594,H,26750,ID8PNh5d;2000,195000,G,1990,ID8Q1cMI;2009,126445,G,6999,ID8Q10CN;2022,37591,H,21600,ID8Q1bgr;2021,69326,H,21900,ID8Q0Sj4;2005,188000,G,2690,ID8Q1bcf;2023,8225,H,22900,ID8Q14Gc;2017,61192,H,15000,ID8Q0UtM;2008,239135,D,6900,ID8PZa3h;2010,170311,G,5990,ID8Q0NmD;2012,170243,D,8700,ID8Q1c7d", "Dacia|Sandero": "2017,51000,G,7950,ID8Q0VrK;2025,26899,L,15990,ID8Q16W0;2022,55000,L,14995,ID8Q0iej;2022,28844,G,12890,ID8Q04xy;2015,116857,G,9450,ID8Q12WI;2015,148673,G,7980,ID8Q15n0;2014,220000,D,6900,ID8Q0VqU;2016,10950,G,7940,ID8Q114Z;2020,86000,L,9790,ID8Q11PI;2023,37000,L,14950,ID8Q0PH1;2025,24251,L,15490,ID8Q0OEv;2024,39900,L,16590,ID8Q0enb;2017,193136,L,5450,ID8Q13lR;2025,1771,L,16412,ID8Q0PLX;2023,62800,G,15500,ID8Q0S1y;2017,115000,G,8750,ID8Q15O3;2020,56718,G,9990,ID8Q0YE1;2021,169000,G,9999,ID8Q0NHb;2021,34000,L,12990,ID8PUwcZ;2014,99876,G,6990,ID8Q14DL;2024,7000,G,17500,ID8Q15mE;2011,107664,G,5950,ID8Q0ODJ;2016,119300,G,7449,ID8Q16T3;2023,144253,L,13250,ID8Q0Eii;2010,152000,G,5400,ID8Q16lZ;2018,155000,L,7990,ID8PTflZ;2017,116500,G,7990,ID8Q12zL;2018,98000,G,10990,ID8Q13ow;2021,72109,G,12499,ID8Q0oOS;2024,46000,L,17600,ID8Q10jO;2017,143000,G,8750,ID8PVgFl;2020,140000,G,9999,ID8Q0Rq1;2016,155262,G,7200,ID8Q0XP8;2023,117815,L,14490,ID8Q14uC;2017,158000,L,8950,ID8PH8dI", "Ford|Focus": "2003,60000,G,5500,ID8Q0TUo;2017,84000,G,37900,ID8PX2GL;2016,125000,G,9690,ID8PX9nl;2022,81473,G,17200,ID8PVm8Y;2012,255027,D,5900,ID8Q10rT;2013,149000,G,5990,ID8Q124g;2022,96654,D,15490,ID8Q0RDv;2016,120000,G,10250,ID8Q0z9j;2006,229596,D,2490,ID8Q12VD;2018,29000,G,15900,ID8Q0RFh;2015,76940,G,18900,ID8Q0YNN;2020,63651,G,14100,ID8Q11rA;2010,171292,D,6450,ID8PXgMz;2015,240000,D,7200,ID8Q11sk;2018,114768,D,12980,ID8Q0yox;2018,168832,D,13900,ID8Q0Rmo;2014,82000,D,9400,ID8Q13Ja;2012,47127,G,6500,ID8Q0W8h;2011,208024,D,5890,ID8Q0rvn;2020,57467,D,15990,ID8Q12ne;2017,129865,G,16900,ID8Q0XfZ;2005,275000,D,4490,ID8Q0LoJ;2025,10000,G,19000,ID8Q0JQZ;2018,113111,G,8490,ID8Q0OXz;2016,158065,D,8900,ID8PZbVF;2014,147300,D,8480,ID8Q10UA;2019,63000,G,15450,ID8Q0Lc5;2004,218000,D,1650,ID8Q0ZAA;2023,87252,G,15290,ID8Q0Nul;2020,137500,G,11900,ID8Q0SyF;2017,89000,G,9990,ID8Q0TmA;2020,113000,G,13750,ID8Q0LmS;2009,167000,G,37990,ID8Q0Noy;2014,120000,D,10999,ID8PSOxM", "Fiat|500": "2021,131000,G,10500,ID8Q0Hl3;2018,134640,G,9490,ID8Q0IMh;2021,60000,G,10500,ID8Q1a5z;2023,83455,G,12900,ID8Q1f2K;2009,108000,G,7950,ID8Q0CSY;2013,173290,G,6990,ID8PZ6qS;2012,116000,G,9500,ID8Q1cib;2014,123819,G,7900,ID8Q12YK;2012,111000,G,7900,ID8Q1cHI;2019,92754,G,10450,ID8Q0MZR;2012,133000,D,6889,ID8Q14Ey;2021,149000,G,12190,ID8Q15x8;2024,55387,G,13990,ID8Q1cgJ;2018,53900,G,9990,ID8Q172j;2012,132000,G,12950,ID8PVd8e;2014,94717,G,9990,ID8Q13iZ;2009,82000,D,6999,ID8Q18TN;2022,97951,G,12490,ID8Q0Ufn;2011,112023,G,4990,ID8Q1c1A;2020,66000,G,12900,ID8Q1bRW;2009,65400,G,8490,ID8Q1dC8;2013,219000,D,7950,ID8Q1dWY;2009,120300,G,6950,ID8Q1cBk;2013,64915,G,8190,ID8Q13JC;2011,123750,G,6450,ID8Q13a5;2018,79000,G,9999,ID8PXDTt;2013,147750,D,6750,ID8Q1eEr;2019,63486,G,10980,ID8Q173U;2016,129368,D,6990,ID8Q1ev6;2009,148000,G,6890,ID8Q0W5v;2010,136000,G,5800,ID8Q0Yxy;2011,251106,G,3690,ID8Q0Ry6;2014,94230,G,7850,ID8Q1cNu;2008,116068,D,6000,ID8Q0NBG;2014,121234,G,6890,ID8Q0Qud", "Peugeot|2008": "2017,132800,G,9200,ID8Q0Jvb;2022,97000,G,15990,ID8Q18kk;2022,112223,G,12900,ID8Q17jv;2024,35109,G,18900,ID8PZSG9;2023,140162,G,12750,ID8Q14Xn;2017,70600,G,9990,ID8Q0ZHP;2016,110900,G,8590,ID8Q0Crs;2025,25778,H,21890,ID8Q0OGu;2016,76842,G,9990,ID8Q19SA;2018,87905,G,12295,ID8PZ2nX;2025,40499,H,23900,ID8Q0UR5;2023,21000,G,14900,ID8Q0s5j;2021,115696,G,13990,ID8Q14KX;2015,146325,G,7750,ID8Q0Vcx;2023,116000,G,14489,ID8Q0zcs;2024,80598,G,18450,ID8Q17Dt;2021,90006,G,16490,ID8Q1ctt;2021,96536,G,16490,ID8Q1ctU;2025,3357,G,20900,ID8Q0eQE;2020,163000,G,12900,ID8Q1csQ;2016,126125,D,11990,ID8Q0IZQ;2018,95000,G,9950,ID8Q15lo;2020,59226,G,15900,ID8Q1ct3;2013,16600,G,11900,ID8Q18YB;2021,103786,G,14750,ID8Q0ztG;2024,68637,G,16250,ID8Q18IH;2013,60000,D,10450,ID8Q0XWd;2022,43200,G,16450,ID8Q1aU4;2022,63482,D,16500,ID8Q1bbn;2023,41043,G,16450,ID8Q0Wts;2022,16626,G,16600,ID8Q1953;2020,130019,D,12790,ID8Q0X0c;2017,144007,G,7400,ID8Q0KiI;2016,180000,D,7900,ID8Q18TI;2017,154540,D,9950,ID8Q14LI;2016,96705,D,11450,ID8Q0QbY"};
+const SV_DATE='setembro a dezembro de 2026';
 const BRANDS={renault:'renault',peugeot:'peugeot',volkswagen:'volkswagen',vw:'volkswagen',opel:'opel',seat:'seat',nissan:'nissan',citroen:'citroen',bmw:'bmw',mercedes:'mercedes-benz',audi:'audi',toyota:'toyota',ford:'ford',fiat:'fiat',kia:'kia',hyundai:'hyundai',dacia:'dacia',skoda:'skoda',mazda:'mazda',volvo:'volvo',honda:'honda',mini:'mini',tesla:'tesla',cupra:'cupra',mitsubishi:'mitsubishi',suzuki:'suzuki',ds:'ds',jeep:'jeep',smart:'smart',lexus:'lexus',porsche:'porsche',alfa:'alfa-romeo',land:'land-rover'};
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim();
-function svMatch(mod){const t=norm(mod);return SV_MODELS.find(m=>m[3].test(t))||null}
 function svSlug(s){return norm(s).replace(/ /g,'-')}
 function svLink(mod){
   if(car&&car.marca&&car.marca!=='__o'){const b=SV_BRAND_SLUG[car.marca]||svSlug(car.marca);if(car.modelo&&car.modelo!=='__o')return 'https://www.standvirtual.com/carros/'+b+'/'+svSlug(car.modelo.split(' / ')[0]);return 'https://www.standvirtual.com/carros/'+b}
-  const m=svMatch(mod);if(m)return 'https://www.standvirtual.com/carros/'+m[4];
   const t=norm(mod).split(' '),b=BRANDS[t[0]];
   if(b&&t[1]&&/^[a-z0-9-]+$/.test(t[1]))return 'https://www.standvirtual.com/carros/'+b+'/'+t[1];
   return b?'https://www.standvirtual.com/carros/'+b:'https://www.standvirtual.com/carros';
 }
+const FUELGRP={G:'G',L:'G',D:'D',H:'H',P:'P',E:'E'};
+function quant(a,q){const i=(a.length-1)*q,lo=Math.floor(i),hi=Math.ceil(i);return a[lo]+(a[hi]-a[lo])*(i-lo)}
 function estimate(){
-  const age=Math.max(0,new Date().getFullYear()-car.ano);
-  const m=svMatch(car.mod);const [p0,d]=m?[m[1],m[2]]:SV_SEG[car.seg]||SV_SEG.cit;
-  let v=p0*Math.pow(d,age)*Math.pow(SV_KM,Math.max(0,car.km)/10000);
-  if(car.motor&&CARS[car.marca]&&CARS[car.marca][car.modelo]){
-    const l=engList(car.marca,car.modelo,car.ano).filter(e=>e.f!=='E').map(e=>e.cv).sort((a,b)=>a-b);
-    if(l.length>1){const med=l[Math.floor(l.length/2)];v*=Math.min(1.2,Math.max(.85,Math.pow(car.motor.cv/med,.3)))}
-    if(car.motor.f==='P')v*=1.1;
+  const link=svLink(car.mod),out={link,comps:[],mid:0};
+  const raw=car.marca&&car.modelo?LISTINGS[car.marca+'|'+car.modelo]:null;
+  if(!raw)return {...out,none:'model'};
+  const all=raw.split(';').map(s=>{const [y,k,f,p,id]=s.split(',');return {y:+y,k:+k,f,p:+p,id}});
+  const fuel=car.motor&&car.motor.f?FUELGRP[car.motor.f]:'';
+  const pool=fuel?all.filter(x=>FUELGRP[x.f]===fuel):all;
+  const yr=new Date().getFullYear();let pick=null;
+  for(const [dy,dk] of [[0,40000],[1,40000],[1,70000],[2,70000],[2,100000],[3,100000],[3,1e9]]){
+    const c=pool.filter(x=>Math.abs(x.y-car.ano)<=dy&&Math.abs(x.k-car.km)<=dk);
+    if(c.length>=3&&!pick)pick=[c,dy];
+    if(c.length>=5){pick=[c,dy];break}
   }
-  v*=car.est||1;
-  if(car.imp)v*=.97;
-  v*={marca:1.03,misto:1.01,ofi:1,nsei:.96}[car.onde]||1;
-  v*={docs:1.02,sem:.98,nao:.93}[car.dia]||1;
-  v=Math.max(500,v);
-  return {mid:r50(v),lo:r50(v*.88),hi:r50(v*1.12),stLo:r50(v*.8),stHi:r50(v*.9),ptLo:r50(v*.92),ptHi:r50(v*1.0),exact:!!m,link:svLink(car.mod)};
+  if(pick){
+    const [c,dy]=pick;
+    if(!fuel&&new Set(c.map(x=>FUELGRP[x.f])).size>1)return {...out,none:'fuel'};
+    c.sort((a,b)=>(Math.abs(a.y-car.ano)*30000+Math.abs(a.k-car.km))-(Math.abs(b.y-car.ano)*30000+Math.abs(b.k-car.km)));
+    const used=c.slice(0,8),pr=used.map(x=>x.p).sort((a,b)=>a-b),mid=quant(pr,.5),ys=used.map(x=>x.y);
+    return {...out,comps:used,dy,y0:Math.min(...ys),y1:Math.min(yr,Math.max(...ys)),mid:r50(mid),lo:r50(quant(pr,.25)),hi:r50(quant(pr,.75)),min:pr[0],max:pr[pr.length-1],
+      stLo:r50(mid*.8),stHi:r50(mid*.9),ptLo:r50(mid*.92),ptHi:r50(mid)};
+  }
+  return {...out,none:'few',fuel};
+}
+function compsHTML(e){
+  const F={G:'Gasolina',D:'Gasóleo',H:'Híbrido',P:'Plug-in',E:'Elétrico',L:'GPL'};
+  return `<details class="comps" open><summary>Ver os ${e.comps.length} anúncios usados (prova)</summary><ul>${e.comps.map(x=>`<li><a href="https://www.standvirtual.com/carros/anuncio/${encodeURIComponent(x.id)}.html" target="_blank" rel="noopener"><span>${x.y} · ${x.k.toLocaleString('pt-PT')} km · ${F[x.f]||x.f}</span><b>${eur(x.p)}</b></a></li>`).join('')}</ul>
+   <p class="note">Anúncios recolhidos no Standvirtual entre ${SV_DATE}. Um anúncio pode já ter sido vendido ou mudado de preço; o link abre o anúncio original.</p></details>`;
 }
 
 function ficha(){
@@ -925,7 +945,7 @@ function fillMotors(sel){
   showMotor();
 }
 function curEngine(){
-  if(!$('manMotor').hidden){const cc=+$('mcc').value||0,cv=+$('mcv').value||0,f=$('mfuel').value;if(!cv&&!cc&&!f)return null;return {n:cc?(cc/1000).toFixed(1):'',cv,cc,f:f||'G'}}
+  if(!$('manMotor').hidden){const cc=+$('mcc').value||0,cv=+$('mcv').value||0,f=$('mfuel').value;if(!cv&&!cc&&!f)return null;return {n:cc?(cc/1000).toFixed(1):'',cv,cc,f}}
   const v=$('motor').value;if(v===''||v===OTHER)return null;try{return JSON.parse($('motor').dataset.list||'[]')[+v]||null}catch(e){return null}}
 function showMotor(){
   const e=curEngine(),box=$('motorinfo');
@@ -953,12 +973,12 @@ $('go1').onclick=()=>{
   const e=$('e1');
   if(!$('marca').value)return e.textContent='Escolha a marca.';
   if(!$('modelo').value)return e.textContent='Escolha o modelo.';
-  if(!/^[A-Z0-9]{2}-[A-Z0-9]{2}-[A-Z0-9]{2}$/.test(m))return e.textContent='Escreva a matrícula completa (ex.: AA-00-AA).';
+  if(m&&!/^[A-Z0-9]{2}-[A-Z0-9]{2}-[A-Z0-9]{2}$/.test(m))return e.textContent='A matrícula está incompleta (ex.: AA-00-AA). Pode deixá-la em branco.';
   if(!car.mod)return e.textContent='Indique a marca e o modelo.';
   if(!(car.ano>=1995&&car.ano<=yr))return e.textContent='Ano inválido.';
   if($('motor').value===''&&!$('motor').disabled)return e.textContent='Escolha a motorização, ou "Outra / não sei".';
   if(!(car.km>=0))return e.textContent='Indique os quilómetros.';
-  if(car.pret<300)return e.textContent='Indique quanto quer pelo carro.';
+  if(car.pret&&car.pret<300)return e.textContent='O valor pedido parece baixo. Corrija ou deixe em branco.';
   e.textContent='';
   car.e=estimate();
   renderS2();step(2);
@@ -973,7 +993,7 @@ $('goD').onclick=()=>{
   if(imp&&!(car.aimp>=car.ano&&car.aimp<=yr))return e.textContent='O ano de importação tem de ser igual ou posterior ao ano do carro.';
   if(!/^[A-HJ-NPR-Z0-9]{17}$/.test(car.vin))return e.textContent='O VIN tem 17 caracteres (sem I, O nem Q). Está no DUA.';
   if(!car.sn||!car.st)return e.textContent='Indique o seu nome e telemóvel.';
-  if(car.pmin&&car.pmin>car.pret)return e.textContent='O mínimo não pode ser maior do que o valor que quer.';
+  if(car.pmin&&car.pret&&car.pmin>car.pret)return e.textContent='O mínimo não pode ser maior do que o valor que quer.';
   if(!$('srules').checked)return e.textContent='Tem de aceitar as regras para quem vende.';
   if(!$('ok').checked)return e.textContent='Precisamos da sua autorização para enviar os dados ao comprador que escolher.';
   e.textContent='';
@@ -997,17 +1017,22 @@ function renderS2(){
   const e=car.e;
   $('s2').innerHTML=`<div class="est">
    <div>
-    <p class="note" style="margin:0">${esc(car.mod)} · ${car.ano} · ${car.km.toLocaleString('pt-PT')} km · ${esc(car.mat)}</p>
+    <p class="note" style="margin:0">${esc(car.mod)} · ${car.ano} · ${car.km.toLocaleString('pt-PT')} km${car.mat?' · '+esc(car.mat):''}</p>
     <h3 style="font-size:24px;margin:10px 0 6px">Preço em anúncios de carros parecidos</h3>
-    <div class="big rng"><span>${eur(e.lo)}</span> – <span>${eur(e.hi)}</span></div>
+    ${e.comps.length?`<div class="big rng"><span>${eur(e.lo)}</span> – <span>${eur(e.hi)}</span></div>
     <div class="range"><b></b></div>
-    <p class="note">${e.exact?'Calculado a partir de anúncios reais deste modelo no Standvirtual, para o ano e os km do seu carro.':'Ainda não temos dados deste modelo: usámos a média de carros do mesmo tipo. Compare no Standvirtual.'} <a href="${e.link}" target="_blank" rel="noopener">Ver carros parecidos no Standvirtual</a></p>
+    <p class="note">Valor do meio: <b>${eur(e.mid)}</b>. Calculado só com ${e.comps.length} anúncios reais do mesmo modelo${car.motor&&car.motor.f?', mesmo combustível':''}, ${e.y0===e.y1?`de ${e.y0}`:`de ${e.y0} a ${e.y1}`} e km próximos. Mais barato: ${eur(e.min)}; mais caro: ${eur(e.max)}.</p>
+    ${compsHTML(e)}
     <div class="exp">
-     <div><span>Ofertas esperadas de stands</span><b>${eur(e.stLo)} – ${eur(e.stHi)}</b></div>
-     <div><span>Ofertas esperadas de particulares</span><b>${eur(e.ptLo)} – ${eur(e.ptHi)}</b></div>
+     <div><span>Ofertas que pode esperar de stands</span><b>${eur(e.stLo)} – ${eur(e.stHi)}</b></div>
+     <div><span>Ofertas que pode esperar de particulares</span><b>${eur(e.ptLo)} – ${eur(e.ptHi)}</b></div>
     </div>
-    <p class="note">O preço dos anúncios é o que se pede, não o que se recebe. Os stands precisam de margem para preparar e revender o carro. Os particulares costumam pagar mais.</p>
-    <p style="margin:8px 0 0">Quer <b>${eur(car.pret)}</b>.${car.pret>e.hi*1.05?' <span class="warnp">Está acima do preço dos anúncios: pode receber poucas ofertas a esse valor.</span>':''}</p>
+    <p class="note">O preço dos anúncios é o que se pede, não o que se recebe. Os stands precisam de margem para preparar e revender o carro. O valor final é sempre o que os compradores oferecerem.</p>`
+    :`<div class="noest"><b>${e.none==='fuel'?'Indique o combustível para compararmos':'Ainda sem anúncios comparáveis suficientes'}</b>
+     <p>${e.none==='fuel'?'Há anúncios deste modelo com combustíveis diferentes e os preços variam muito (um elétrico não vale o mesmo que um a gasóleo). Volte atrás e escolha a motorização ou o combustível.':e.none==='model'?'Ainda não recolhemos anúncios deste modelo. Para não lhe dar um número inventado, não mostramos estimativa.':'Encontrámos menos de 3 anúncios deste modelo'+(e.fuel?' com o mesmo combustível':'')+' com ano e km parecidos. Para não lhe dar um número inventado, não mostramos estimativa.'}</p>
+     <p>O valor vem dos compradores: eles veem o carro e fazem as ofertas.</p></div>`}
+    <p class="note"><a href="${e.link}" target="_blank" rel="noopener">Ver todos os anúncios deste modelo no Standvirtual</a></p>
+    <p style="margin:8px 0 0">${car.pret?`Quer <b>${eur(car.pret)}</b>.${e.comps.length&&car.pret>e.hi*1.05?' <span class="warnp">Está acima da maioria dos anúncios parecidos: pode receber poucas ofertas a esse valor.</span>':''}`:'Sem valor pedido: <b>aberto a propostas</b>.'}</p>
     <ul class="check"><li>Ofertas de stands: dinheiro rápido, recolha em 48h</li><li>Ofertas de particulares: costumam pagar mais, com visita</li><li>Não paga nada, aceite ou não</li></ul>
    </div>
    <div>
@@ -1049,7 +1074,7 @@ function deadline(){const d=new Date();d.setDate(d.getDate()+3);return d.toLocal
 const who=o=>o.visit?`${o.name} · ${o.z}`:'Comprador profissional';
 function startAuction(){
   offers=[];left=24*3600;clearInterval(timer);
-  const mid=car.e.mid,order=[...BUYERS].sort(()=>Math.random()-.5).slice(0,6);
+  const mid=car.e.mid||car.pret||0,order=[...BUYERS].sort(()=>Math.random()-.5).slice(0,6);
   $('s3').innerHTML=`<div class="board">
    <div><h3 style="font-size:24px;margin:0 0 4px">Ofertas para o ${esc(car.mod)}</h3>${ficha()}${car.desc?`<p class="note" style="margin:10px 0 0;font-size:15px">${esc(car.desc)}</p>`:''}
     <div id="list" style="margin-top:14px"><div class="wait" id="wait">À espera das primeiras ofertas…</div></div>
@@ -1060,18 +1085,19 @@ function startAuction(){
    <aside class="side"><div class="note">Termina em</div><div class="timer" id="clock">24:00:00</div>
     <p style="margin:12px 0 4px">Preço mínimo garantido</p><div class="floor big" id="floor" style="font-size:36px">—</div>
     <p class="note">A melhor proposta profissional. Se nenhum particular pagar mais, é o valor que tem garantido.</p>
-    <p style="margin:10px 0 0">Pede <b>${eur(car.pret)}</b>${car.pmin?`<br>O seu mínimo: <b>${eur(car.pmin)}</b> <span class="note">(os compradores não veem)</span>`:''}</p>
+    <p style="margin:10px 0 0">${car.pret?`Pede <b>${eur(car.pret)}</b>`:'Aberto a propostas'}${car.pmin?`<br>O seu mínimo: <b>${eur(car.pmin)}</b> <span class="note">(os compradores não veem)</span>`:''}</p>
     <p class="note">Quando o leilão terminar, tem 48 horas para decidir. As ofertas mantêm-se válidas até lá.</p>
-    <p class="note">Anúncios parecidos: ${eur(car.e.lo)} – ${eur(car.e.hi)}</p></aside>
+    ${car.e.comps.length?`<p class="note">Anúncios parecidos: ${eur(car.e.lo)} – ${eur(car.e.hi)}</p>`:''}</aside>
   </div>`;
   $('again7').onclick=()=>{$('nmsg').textContent='Combinado. O carro volta a leilão daqui a 7 dias e avisamos por SMS. Não paga nada por isso.'};
   $('talk').onclick=()=>{$('nmsg').textContent='Vamos ligar-lhe para ver se faz sentido ajustar o preço mínimo ou melhorar as fotos.'};
   step(4);
+  if(!mid)$('wait').textContent='Neste teste só simulamos ofertas quando há anúncios comparáveis ou um valor pedido. Na versão real, as ofertas vêm dos compradores da rede.';
   let k=0;
   timer=setInterval(()=>{
     left=Math.max(0,left-1800-Math.floor(Math.random()*900));
     $('clock').textContent=fmt(left);
-    if(k<order.length&&Math.random()<.6){
+    if(mid&&k<order.length&&Math.random()<.6){
       const [t,z,name]=order[k++],p=t==='Particular',f=p?.92+Math.random()*.08:.8+Math.random()*.1;
       offers.push({t,z,name,v:r50(mid*f),visit:p,until:deadline()});renderOffers();
     }
@@ -1085,7 +1111,7 @@ function renderOffers(){
   $('floor').textContent=st.length?eur(Math.max(...st)):'—';
   $('list').innerHTML=sorted.map(o=>{const d=o.v-car.e.mid;return `<div class="offer${o.v===best?' best':''}">
     <span class="tag">${o.v===best?'Melhor oferta':'Proposta'}</span>
-    <div><div class="v">${eur(o.v)}</div><small>${o.visit?`${esc(o.name)} · ${esc(o.z)} · quer ver o carro antes`:'Paga na recolha, por transferência imediata'}${car.pmin&&o.v>=car.pmin?` · <span class="up">acima do seu mínimo</span>`:''}${o.v>=car.pret?` · <span class="up">igual ou acima do que pede</span>`:''}</small><small>Válida até ${o.until}</small></div>
+    <div><div class="v">${eur(o.v)}</div><small>${o.visit?`${esc(o.name)} · ${esc(o.z)} · quer ver o carro antes`:'Paga na recolha, por transferência imediata'}${car.pmin&&o.v>=car.pmin?` · <span class="up">acima do seu mínimo</span>`:''}${car.pret&&o.v>=car.pret?` · <span class="up">igual ou acima do que pede</span>`:''}</small><small>Válida até ${o.until}</small></div>
     <button data-i="${offers.indexOf(o)}">Aceitar</button></div>`}).join('');
   $('list').querySelectorAll('button').forEach(b=>b.onclick=()=>accept(offers[b.dataset.i]));
 }
@@ -1107,6 +1133,8 @@ function accept(o){
   $('s4').innerHTML=`<div class="done">
    <div><h3 style="font-size:30px;margin:0 0 6px">Negócio aceite por ${eur(o.v)}</h3>
     <p class="note" style="margin:0 0 14px">Acompanhe cada passo. Avisamos por SMS e email sempre que avança.</p>
+    ${car.mat?'':`<div class="needmat" id="needmat"><b>Falta a matrícula</b><p class="note" style="margin:2px 0 8px">O comprador precisa dela para confirmar o registo do carro antes de pagar. Só ele a recebe.</p>
+     <div class="row" style="margin:0"><input id="mat2" maxlength="8" placeholder="AA-00-AA" autocomplete="off" aria-label="Matrícula"><button class="sm p" id="mat2go">Guardar</button><span class="err" id="mat2e" role="alert"></span></div></div>`}
     <ol class="trk" id="trk"></ol>
     <div class="row" style="margin-top:0"><button class="btn ghost" id="nextst">Simular o passo seguinte</button></div>
     <h3 style="font-size:24px;margin:22px 0 0">Papelada</h3>
@@ -1124,10 +1152,10 @@ function accept(o){
      <p class="note">Minuta de exemplo. Deve ser revista por um advogado antes de ser usada.</p></div>
     <div class="sent"><b>${o.visit?'Enviado ao comprador no dia da visita, marcada por nós':'Enviado ao comprador por email e WhatsApp, depois de pagar a comissão'}</b>
      <p class="note" style="margin:4px 0 0">Os outros compradores só recebem o aviso de que o carro foi vendido.</p>
-     <div class="wamsg"><b>Rodagem: a sua oferta foi aceite</b>${esc(car.mod)} (${car.ano}) por ${eur(o.v)}<br>Matrícula: ${esc(car.mat)}<br>VIN: ${esc(car.vin)}<br>Vendedor: ${esc(car.sn)} · ${esc(car.st)}<br>Zona: código postal ${esc($('cp').value)}<br>Pode confirmar o registo e eventuais ónus antes de pagar.</div>
+     <div class="wamsg"><b>Rodagem: a sua oferta foi aceite</b>${esc(car.mod)} (${car.ano}) por ${eur(o.v)}<br>Matrícula: <span class="matv">${car.mat?esc(car.mat):'falta indicar'}</span><br>VIN: ${esc(car.vin)}<br>Vendedor: ${esc(car.sn)} · ${esc(car.st)}<br>Zona: código postal ${esc($('cp').value)}<br>Pode confirmar o registo e eventuais ónus antes de pagar.</div>
     </div></div>
    <div class="sum"><h3 style="font-size:24px">Resumo</h3><dl>
-    <dt>Carro</dt><dd>${esc(car.mod)}</dd><dt>Matrícula</dt><dd>${esc(car.mat)}</dd>
+    <dt>Carro</dt><dd>${esc(car.mod)}</dd><dt>Matrícula</dt><dd class="matv">${car.mat?esc(car.mat):'falta indicar'}</dd>
     <dt>Origem</dt><dd>${car.imp?esc('Importado de '+car.pais):'Nacional'}</dd>
     <dt>Comprador</dt><dd>${esc(who(o))}</dd><dt>Valor</dt><dd>${eur(o.v)}</dd>
     <dt>Custo para si</dt><dd style="color:var(--ok)">0 €</dd></dl>
@@ -1148,7 +1176,7 @@ function accept(o){
 Vendedor: ${car.sn}, NIF ____________, residente em ____________.
 Comprador: ${o.visit?o.name:'____________ (comprador profissional)'}, NIF ____________, com sede ou residência em ____________.
 
-1. O vendedor vende ao comprador o veículo ${car.mod}, do ano ${car.ano}, matrícula ${car.mat}, n.º de quadro (VIN) ${car.vin}, com ${car.km.toLocaleString('pt-PT')} km.
+1. O vendedor vende ao comprador o veículo ${car.mod}, do ano ${car.ano}, matrícula ${car.mat||'__-__-__'}, n.º de quadro (VIN) ${car.vin}, com ${car.km.toLocaleString('pt-PT')} km.
 2. O preço é de ${eur(o.v)}, pago por transferência bancária imediata no ato da entrega do veículo. Com a assinatura deste contrato, o vendedor declara ter recebido a totalidade do preço e dá a respetiva quitação.${cred?' Parte do preço é usada para liquidar o crédito associado ao veículo, diretamente à entidade financeira.':''}
 3. O vendedor declara que o veículo ${cred?'tem apenas o ónus do crédito referido no ponto 2, a liquidar antes do registo, e':''} não tem outros ónus ou encargos, e que os dados da ficha e das fotografias correspondem ao estado atual do veículo.
 4. O veículo é vendido no estado em que se encontra, conhecido e aceite pelo comprador.
@@ -1157,6 +1185,9 @@ Comprador: ${o.visit?o.name:'____________ (comprador profissional)'}, NIF ______
 Local: ____________   Data: ${today}
 
 O vendedor: ____________________     O comprador: ____________________`;
+  if($('mat2go'))$('mat2go').onclick=()=>{const v=$('mat2').value.toUpperCase().replace(/[^A-Z0-9]/g,'').replace(/^(..)(..)(..)$/,'$1-$2-$3');
+    if(!/^[A-Z0-9]{2}-[A-Z0-9]{2}-[A-Z0-9]{2}$/.test(v)){$('mat2e').textContent='Matrícula incompleta (ex.: AA-00-AA).';return}
+    car.mat=v;document.querySelectorAll('.matv').forEach(x=>x.textContent=v);$('ctext').textContent=$('ctext').textContent.replace('__-__-__',v);$('needmat').innerHTML='<b>Matrícula guardada: '+esc(v)+'</b>'};
   $('vcont').onclick=()=>{const c=$('cont');c.hidden=!c.hidden;$('vcont').textContent=c.hidden?'Ver contrato':'Fechar contrato'};
   $('ccopy').onclick=async()=>{try{await navigator.clipboard.writeText($('ctext').textContent);$('cmsg').textContent='Texto copiado.'}catch(e){$('cmsg').textContent='Não foi possível copiar. Selecione o texto e copie à mão.'}};
   $('again').onclick=()=>{car={};photos={};pfiles={};
@@ -1470,7 +1501,7 @@ const TOURS={
      ['.plate','A matrícula','Escreva a matrícula do carro. Os traços aparecem sozinhos.'],
      ['#marca','Marca e modelo','Escolha a marca e o modelo. Se não estiverem na lista, escolha "Outra" e escreva à mão.'],
      ['#motor','Motorização','Depois do ano, aparecem as motorizações que existiram, com cilindrada, potência e combustível. Se não souber, escolha "Outra / não sei".'],
-     ['#pret','Quanto quer pelo carro','O valor que gostava de receber. Os compradores veem este valor e fazem as ofertas deles.'],
+     ['#pret','Quanto quer pelo carro (opcional)','Se já sabe quanto quer, escreva aqui. Se não sabe, deixe em branco: mostramos anúncios reais de carros parecidos e os compradores fazem as ofertas.'],
      ['#go1','Ver quanto vale','Mostra uma estimativa e passa às fotos.']],
  s2:[['.big','Estimativa','Um valor de referência. O preço final vem das ofertas reais, e pode ficar acima.'],
      ['.ph','Fotos guiadas','Toque em cada quadrado e tire a foto como no desenho. Quantas mais fotos, melhores as ofertas.'],
